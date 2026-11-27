@@ -273,7 +273,11 @@ draw_arrow <- function(x0, y0, x1, y1, length, lwd = 1, head.lwd = 1, lty = 1,
 
 
 #' Automatic box-and-arrow diagram of a multi-state model with observed counts
-#' 
+#'
+#' @description
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' The layout search and the arguments may still change.
+#'
 #' Draws one box per state and one arrow per possible transition of the
 #' multi-state model underlying \code{ms_data}, placing the boxes
 #' automatically. Arrows are labelled with the number of observed
@@ -282,7 +286,8 @@ draw_arrow <- function(x0, y0, x1, y1, length, lwd = 1, head.lwd = 1, lty = 1,
 #' bottom left, and the number of subjects with no further event from that
 #' state bottom right. Optionally, the situation at a given time point
 #' \code{atTime} is shown instead of that at the end of follow-up.
-#' 
+#'
+#' @details
 #' States are placed from left to right in the order of the state names of
 #' the transition matrix (or of \code{order}); absorbing states are stacked in
 #' the last column. With \code{share = TRUE}, consecutive states without a

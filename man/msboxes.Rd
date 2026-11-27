@@ -72,6 +72,9 @@ the \code{layout} argument), \code{boxes} (the boxes as drawn),
 plot.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+The layout search and the arguments may still change.
+
 Draws one box per state and one arrow per possible transition of the
 multi-state model underlying \code{ms_data}, placing the boxes
 automatically. Arrows are labelled with the number of observed
