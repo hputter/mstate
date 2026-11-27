@@ -2,12 +2,19 @@
 #' 
 #' @param msdata Multi-state data in \code{msdata} format, as used in
 #' \code{mstate}
-#' @inheritParams etm2msdata 
-#' 
+#' @param cens Value used in the \code{to} column of the result for
+#' censored rows. Default is 99.
+#' @param state.names Logical; if \code{TRUE}, \code{from} and \code{to} are
+#' given as state names, taken from the dimnames of the \code{"trans"}
+#' attribute of \code{msdata}, instead of state numbers. Default is
+#' \code{FALSE}.
+#' @inheritParams etm2msdata
+#'
 #' @export
-msdata2etm <- function(msdata, id, covs)
+msdata2etm <- function(msdata, id, covs, cens = 99, state.names = FALSE)
 {
   if (missing(id)) id <- "id"
+  msdata <- as.data.frame(msdata)
   msdata$tostat <- msdata$to * msdata$status
   aggr <- aggregate(msdata[, c("status", "tostat")],
                     by=list(id=msdata[, id], from=msdata$from, Tstart=msdata$Tstart, Tstop=msdata$Tstop),
@@ -16,17 +23,26 @@ msdata2etm <- function(msdata, id, covs)
   ord <- c(1, 3, 4, 2, 6)
   etm <- aggr[, ord]
   names(etm)[2:5] <- c("entry", "exit", "from", "to")
-  etm$to[etm$to==0] <- 99
-  etm <- etm[order(etm[, id], etm$entry), ]
-  
+  if (state.names) {
+    snames <- rownames(attr(msdata, "trans"))
+    if (is.null(snames))
+      stop("state.names=TRUE requires dimnames on the \"trans\" attribute of msdata")
+    etm$from <- snames[etm$from]
+    etm$to <- ifelse(etm$to == 0, NA, snames[pmax(etm$to, 1)])
+  }
+  etm$to[etm$to == 0 | is.na(etm$to)] <- cens
+  # the result always uses "id" for the subject column, as etm expects
+  etm <- etm[order(etm$id, etm$entry), ]
+
   # Add covariates
   if (missing(covs)) covs <- NULL
   ncovs <- length(covs)
   if (ncovs > 0) {
-    msdatacovs <- as.data.frame(msdata[, c("id", covs)])
-    msdatacovs <- msdatacovs[!duplicated(msdatacovs$id), ]
+    msdatacovs <- msdata[!duplicated(msdata[, id]), c(id, covs), drop = FALSE]
+    names(msdatacovs)[1] <- "id"
     etm <- merge(etm, msdatacovs, by="id")
   }
+  rownames(etm) <- NULL
   etm
 }
 
@@ -54,7 +70,9 @@ trans2tra <- function(trans)
 #' @aliases etm2msdata tra2trans
 #' @param id Column name identifying the subject id
 #' @param etmdata Multi-state data in \code{etm} format
-#' @param tra Transition matrix in \code{etm} format
+#' @param tra Transition matrix, either in \code{etm} format (logical) or in
+#' \code{mstate} format (transition numbers, \code{NA} elsewhere, as made by
+#' \code{\link{transMat}})
 #' @param covs Vector of column names containing covariates to be included
 #' @author Hein Putter \email{H.Putter@@lumc.nl}
 #' @keywords datagen
@@ -80,38 +98,64 @@ trans2tra <- function(trans)
 #' @export
 etm2msdata <- function(etmdata, id, tra, covs)
 {
+  # tra may be the etm (logical) or the mstate (transition numbers, NA
+  # elsewhere) form; an mstate matrix is used as is, keeping its numbering
+  if (!is.matrix(tra) || nrow(tra) != ncol(tra))
+    stop("\"tra\" should be a square matrix")
+  if (is.logical(tra) && !any(is.na(tra))) {
+    tmat <- tra2trans(tra)
+  } else if (is.numeric(tra) || all(is.na(tra))) {
+    tmat <- tra
+    tra <- trans2tra(tmat)
+  } else stop("\"tra\" should be a logical (etm) or numeric (mstate) transition matrix")
   nout <- apply(tra, 1, sum)
-  trans <- tra2trans(tra)
-  to <- apply(trans, 1, function(x) which(!is.na(x)))
-  trans <- apply(trans, 1, function(x) x[!is.na(x)])
+  # lapply over rows, not apply(): apply() simplifies to a matrix when all
+  # states have the same number of outgoing transitions
+  to <- lapply(seq_len(nrow(tmat)), function(i) unname(which(!is.na(tmat[i, ]))))
+  transno <- lapply(seq_len(nrow(tmat)), function(i) unname(tmat[i, !is.na(tmat[i, ])]))
   if (missing(id)) id <- "id"
-  msdata <- data.frame(id = rep(etmdata[, id], nout[etmdata$from]),
-                       from = rep(etmdata$from, nout[etmdata$from]),
-                       to = unlist(lapply(etmdata$from, function(x) to[[x]])),
-                       trans = unlist(lapply(etmdata$from, function(x) trans[[x]])),
-                       # to = unlist(lapply(etmdata$from, function(x) to[, x])),
-                       # trans = unlist(lapply(etmdata$from, function(x) trans[, x])),
-                       Tstart = rep(etmdata$entry, nout[etmdata$from]),
-                       Tstop = rep(etmdata$exit, nout[etmdata$from]),
+  etmdata <- as.data.frame(etmdata)
+  # states may be given as numbers or, as in etm, as names matching dimnames(tra);
+  # any value of "to" that is not a state counts as censoring
+  if (is.numeric(etmdata$from)) {
+    from <- etmdata$from
+    eto <- etmdata$to
+    eto[!(eto %in% seq_len(nrow(tra)))] <- NA
+  } else {
+    snames <- rownames(tra)
+    if (is.null(snames))
+      stop("\"from\" contains state names but \"tra\" has no dimnames")
+    from <- match(as.character(etmdata$from), snames)
+    if (any(is.na(from)))
+      stop("\"from\" contains states not found in dimnames(tra)")
+    eto <- match(as.character(etmdata$to), snames)
+  }
+  if (any(nout[from] == 0))
+    stop("\"from\" contains absorbing states")
+  nrep <- nout[from]
+  msdata <- data.frame(id = rep(etmdata[, id], nrep),
+                       from = rep(from, nrep),
+                       to = unlist(lapply(from, function(x) to[[x]])),
+                       trans = unlist(lapply(from, function(x) transno[[x]])),
+                       Tstart = rep(etmdata$entry, nrep),
+                       Tstop = rep(etmdata$exit, nrep),
                        time = NA,
-                       status = rep(etmdata$to, nout[etmdata$from]))
+                       status = rep(eto, nrep))
   msdata$time <- msdata$Tstop - msdata$Tstart
-  msdata$status[msdata$status==msdata$to] <- -1 # these are going to be 1
-  msdata$status[msdata$status>0] <- 0
-  msdata$status <- -msdata$status
+  msdata$status <- as.numeric(!is.na(msdata$status) & msdata$status == msdata$to)
 
   # Add covariates
   if (missing(covs)) covs <- NULL
   ncovs <- length(covs)
   if (ncovs > 0) {
-    etmdatacovs <- as.data.frame(etmdata[, c("id", covs)])
-    etmdatacovs <- etmdatacovs[!duplicated(etmdatacovs$id), ]
+    etmdatacovs <- etmdata[!duplicated(etmdata[, id]), c(id, covs), drop = FALSE]
+    names(etmdatacovs)[1] <- "id"
     msdata <- merge(msdata, etmdatacovs, by="id")
   }
-  
+
   class(msdata) <- c("msdata", "data.frame")
-  attr(msdata, "trans") <- trans
-  return(msdata) 
+  attr(msdata, "trans") <- tmat
+  return(msdata)
 }
 
 #' @export
@@ -122,6 +166,7 @@ tra2trans <- function(tra)
   ttrans[ttrans==1] <- 1:ntr
   ttrans[ttrans==0] <- NA
   trans <- t(ttrans)
+  dimnames(trans) <- dimnames(tra)
   return(trans)
 }
 
