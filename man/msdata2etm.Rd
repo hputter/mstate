@@ -4,7 +4,7 @@
 \alias{msdata2etm}
 \title{msdata to etm format}
 \usage{
-msdata2etm(msdata, id, covs)
+msdata2etm(msdata, id, covs, cens = 99, state.names = FALSE)
 }
 \arguments{
 \item{msdata}{Multi-state data in \code{msdata} format, as used in
@@ -13,6 +13,14 @@ msdata2etm(msdata, id, covs)
 \item{id}{Column name identifying the subject id}
 
 \item{covs}{Vector of column names containing covariates to be included}
+
+\item{cens}{Value used in the \code{to} column of the result for
+censored rows. Default is 99.}
+
+\item{state.names}{Logical; if \code{TRUE}, \code{from} and \code{to} are
+given as state names, taken from the dimnames of the \code{"trans"}
+attribute of \code{msdata}, instead of state numbers. Default is
+\code{FALSE}.}
 }
 \description{
 msdata to etm format

@@ -12,7 +12,9 @@ etm2msdata(etmdata, id, tra, covs)
 
 \item{id}{Column name identifying the subject id}
 
-\item{tra}{Transition matrix in \code{etm} format}
+\item{tra}{Transition matrix, either in \code{etm} format (logical) or in
+\code{mstate} format (transition numbers, \code{NA} elsewhere, as made by
+\code{\link{transMat}})}
 
 \item{covs}{Vector of column names containing covariates to be included}
 }

@@ -199,6 +199,37 @@
     trans2 <- to.trans2(trans)
     from <- to <- history$state
     tcond <- t0 <- Tstart <- history$time
+    Tstop <- 0 # PATCH history$time is the gap-time already elapsed in the
+    # starting state when sampling begins (issues #8, #23) -- e.g.
+    # history=list(state=1,time=2) means "still in state 1, 2 time units
+    # after entering it", not "freshly entering state 1 at absolute time 2".
+    # t0 (left-truncation point for the first "reset"/gap-time draw) stays
+    # tied to history$time, which is correct under this reading; the bug
+    # was the ADDITIVE step `tcond <- Tstop <- crs$t + tcond` double-counting
+    # history$time on top of a `crs$t` draw that was already truncated at
+    # that same point. Tstop is pre-seeded to 0 here so the first "reset"
+    # draw's `Tstop <- crs$t + Tstop` below reduces to `Tstop <- crs$t`
+    # (the correctly-truncated absolute value), with no addition.
+    #
+    # NOTE: an earlier version of this fix instead zeroed `t0` (keeping
+    # `tcond`/`Tstart` tied to history$time), i.e. read history$time as the
+    # ABSOLUTE/calendar moment of a *fresh* entry into history$state --
+    # matching the parameter names ("starting state(s)", "starting
+    # time(s)") and the docs' note that `tstate` records times for states
+    # visited "before" history$time. That reading was reversed in favor of
+    # the "elapsed gap-time" reading above after checking the upstream
+    # GitHub issue threads: issue #8 has a second, independent reporter
+    # ("moedancer") who hit the same problem and confirms "history$time
+    # denotes the amount of time an individual has spent in the
+    # corresponding state so far"; the maintainer (hputter) acknowledged
+    # the report without disputing that reading; and issue #23's own
+    # reporter later suspected #8 and #23 share the same root cause. Three
+    # independent users converging on "elapsed gap-time" outweighed the
+    # naming/docs argument for "fresh entry". For a single-transition model
+    # (issue #23's scenario), this reading also makes clock="forward" and
+    # clock="reset" draw from literally the same conditional distribution
+    # for the first transition (not just statistically close), which is a
+    # cleaner resolution of #23 than the reversed fix gave.
     if (output=="state")
         res <- matrix(0, length(tvec), K)
     else if (output=="path") {
@@ -230,7 +261,10 @@
             else {
                 crs <- crsample(Haz[whh,], t0, censtime)
                 t0 <- 0
-                tcond <- Tstop <- crs$t + tcond
+                Tstop <- crs$t + Tstop # PATCH accumulate onto the previous
+                # Tstop (0 on the first iteration), not onto tcond -- see
+                # note above. tcond is intentionally left untouched here;
+                # it is only used by the clock=="forward" branch.
             }
             transno <- crs$trans
             if (is.na(transno)) to <- NA
