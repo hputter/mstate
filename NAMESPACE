@@ -61,45 +61,41 @@ export(vis.mirror.pt)
 export(vis.multiple.pt)
 export(xsect)
 import(survival)
-importFrom(data.table,.N)
-importFrom(data.table,.SD)
-importFrom(data.table,`:=`)
-importFrom(graphics,box)
-importFrom(graphics,grconvertX)
-importFrom(graphics,grconvertY)
-importFrom(graphics,lines)
-importFrom(graphics,par)
-importFrom(graphics,plot)
-importFrom(graphics,plot.new)
-importFrom(graphics,plot.window)
-importFrom(graphics,polygon)
-importFrom(graphics,rect)
-importFrom(graphics,segments)
-importFrom(graphics,strheight)
-importFrom(graphics,strwidth)
-importFrom(graphics,text)
-importFrom(graphics,title)
+importFrom(data.table,
+  ":=",
+  .N,
+  .SD
+)
+importFrom(graphics,
+  box,
+  grconvertX,
+  grconvertY,
+  lines,
+  par,
+  plot,
+  plot.new,
+  plot.window,
+  polygon,
+  rect,
+  segments,
+  strheight,
+  strwidth,
+  text,
+  title
+)
 importFrom(lattice,xyplot)
 importFrom(rlang,.data)
-importFrom(stats,aggregate)
-importFrom(stats,approx)
-importFrom(stats,approxfun)
-importFrom(stats,as.formula)
-importFrom(stats,delete.response)
-importFrom(stats,formula)
-importFrom(stats,model.frame)
-importFrom(stats,model.matrix)
-importFrom(stats,model.offset)
-importFrom(stats,model.response)
-importFrom(stats,predict)
-importFrom(stats,qnorm)
-importFrom(stats,quantile)
-importFrom(stats,rnorm)
-importFrom(stats,rpois)
-importFrom(stats,terms)
-importFrom(stats,time)
-importFrom(stats,weighted.mean)
-importFrom(utils,flush.console)
-importFrom(utils,head)
-importFrom(utils,tail)
+importFrom(stats,
+  as.formula,
+  delete.response,
+  formula,
+  model.frame,
+  model.matrix,
+  predict
+)
+importFrom(utils,
+  flush.console,
+  head,
+  tail
+)
 useDynLib(mstate, .registration=TRUE)
