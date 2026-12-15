@@ -30,6 +30,14 @@
 #' @param trans Transition matrix describing the states and transitions in the
 #' multi-state model. See \code{trans} in \code{\link{msprep}} for more
 #' detailed information
+#' @param increments Logical; if \code{TRUE}, the hazard increments at each
+#' event time are also returned (item \code{increments}), with their
+#' martingale covariance, their derivatives with respect to the regression
+#' coefficients and subject-level residuals, as needed for standard errors in
+#' \code{\link{los}}, \code{\link{transitions}} and \code{\link{costs}}.
+#' @param id Subject identifier, one per row of the data used in the
+#' \code{coxph} fit, needed for the robust covariance; if \code{NULL}, the
+#' column \code{id} of the data of the \code{coxph} call is used, if present.
 #' @return An object of class \code{"msfit"}, which is a list containing
 #' \item{Haz }{A data frame with \code{time}, \code{Haz}, \code{trans},
 #' containing the estimated subject-specific hazards for each of the
@@ -85,7 +93,8 @@
 #' 
 #' @export 
 `msfit` <-
-  function(object, newdata, variance=TRUE, vartype=c("aalen","greenwood"), trans)
+  function(object, newdata, variance=TRUE, vartype=c("aalen","greenwood"), trans,
+           increments=FALSE, id=NULL)
 {
 ### Modeled after survfit.coxph from the survival library by Therneau;
 ### indeed much of the code is just copied. Survfit is also called
@@ -439,6 +448,11 @@
     }
     if (variance) res <- list(Haz=Haz,varHaz=varHaz,trans=trans)
     else res <- list(Haz=Haz,trans=trans)
+    if (increments)
+      res$increments <- ms_increments(object,
+                                      newdata = if (missing(newdata)) NULL else newdata,
+                                      trans = if (missing(trans)) NULL else trans,
+                                      id = id)
     class(res) <- "msfit"
     return(res)
   }

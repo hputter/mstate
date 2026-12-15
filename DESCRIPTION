@@ -38,6 +38,7 @@ Authors@R: c(
 Depends: 
   survival (>= 3.1)
 Imports: 
+  Matrix,
   rlang,
   data.table,
   lattice,

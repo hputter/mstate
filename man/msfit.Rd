@@ -9,7 +9,9 @@ msfit(
   newdata,
   variance = TRUE,
   vartype = c("aalen", "greenwood"),
-  trans
+  trans,
+  increments = FALSE,
+  id = NULL
 )
 }
 \arguments{
@@ -33,6 +35,16 @@ are \code{"aalen"} or \code{"greenwood"}}
 \item{trans}{Transition matrix describing the states and transitions in the
 multi-state model. See \code{trans} in \code{\link{msprep}} for more
 detailed information}
+
+\item{increments}{Logical; if \code{TRUE}, the hazard increments at each
+event time are also returned (item \code{increments}), with their
+martingale covariance, their derivatives with respect to the regression
+coefficients and subject-level residuals, as needed for standard errors in
+\code{\link{los}}, \code{\link{transitions}} and \code{\link{costs}}.}
+
+\item{id}{Subject identifier, one per row of the data used in the
+\code{coxph} fit, needed for the robust covariance; if \code{NULL}, the
+column \code{id} of the data of the \code{coxph} call is used, if present.}
 }
 \value{
 An object of class \code{"msfit"}, which is a list containing
