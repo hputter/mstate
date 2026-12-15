@@ -111,3 +111,15 @@ m_noinc <- msfit(c1, newdata = nd, trans = tmat)
 L2 <- los(m_noinc, s = s, tau = tau)
 expect_equal(L2$estimate, L$estimate, tolerance = 1e-10)
 expect_null(L2$se)
+
+## ---- joint covariance of P, E and L ----
+jt <- mstate:::los_joint(msf1, from = 1, r = s, s = s, tau = tau, variance = "model")
+Lm <- los(msf1, from = 1, s = s, tau = tau, variance = "model")
+expect_equal(unname(jt$est[c("L[Tx,Tx]", "L[Tx,PR]", "L[Tx,RelDeath]")]), Lm$estimate)
+expect_equal(unname(sqrt(diag(jt$vcov))[c("L[Tx,Tx]", "L[Tx,PR]", "L[Tx,RelDeath]")]), Lm$se)
+# net flow into PR equals P[Tx,PR], also in variance
+a <- setNames(numeric(length(jt$est)), names(jt$est))
+a[c("E[Tx,Tx->PR]", "E[Tx,PR->RelDeath]")] <- c(1, -1)
+b <- setNames(numeric(length(jt$est)), names(jt$est)); b["P[Tx,PR]"] <- 1
+expect_equal(sum(a * jt$est), sum(b * jt$est), tolerance = 1e-10)
+expect_equal(c(t(a) %*% jt$vcov %*% a), c(t(b) %*% jt$vcov %*% b), tolerance = 1e-8)

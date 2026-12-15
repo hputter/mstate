@@ -490,3 +490,39 @@ print.msexpect <- function(x, digits = 4, ...) {
   print(y, row.names = FALSE)
   invisible(x)
 }
+
+# Joint estimates and covariance of P, E and L (not exported, for now)
+# Conditional on X(r) = g for g in from; E and L over (s, tau], P = P(r, tau).
+# Returns list(est, vcov) with names "P[g,h]", "E[g,j->k]", "L[g,h]".
+los_joint <- function(object, from = NULL, r = s, s = 0, tau, discount = 0,
+                      method_pt = c("prodlim", "exp"),
+                      variance = c("robust", "model", "none")) {
+  method_pt <- match.arg(method_pt)
+  variance <- match.arg(variance)
+  st <- los_setup(object)
+  K <- st$K; ntr <- st$ntr; n <- 2 * K + ntr
+  if (missing(tau)) tau <- max(st$inc$times)
+  if (r > s) stop("r must not be after s")
+  fromn <- los_states(from, st)
+  if (variance != "none" && is.null(object$increments$D)) variance <- "none"
+  if (variance == "robust" && is.null(object$increments$robust)) variance <- "model"
+  ch <- los_chain(st, diag(n)[fromn, , drop = FALSE], r, s, tau, discount,
+                  method_pt, variance != "none")
+  m <- length(fromn)
+  fac <- exp(discount * (tau - s))
+  cols <- c(rep(fac, K), rep(1, ntr + K))
+  Fm <- sweep(ch$F, 2, cols, "*")
+  g <- st$states[fromn]
+  nm <- c(outer(g, st$states, function(a, b) sprintf("P[%s,%s]", a, b)),
+          outer(g, st$names, function(a, b) sprintf("E[%s,%s]", a, b)),
+          outer(g, st$states, function(a, b) sprintf("L[%s,%s]", a, b)))
+  est <- stats::setNames(c(Fm), nm)
+  vc <- NULL
+  if (variance != "none") {
+    W <- sweep(ch$W, 2, rep(cols, each = m), "*")
+    vc <- los_cov(st, W, diag(m * n), variance)
+    dimnames(vc) <- list(nm, nm)
+  }
+  list(est = est, vcov = vc, settings = list(r = r, s = s, tau = tau,
+       discount = discount, method_pt = method_pt, variance = variance))
+}
