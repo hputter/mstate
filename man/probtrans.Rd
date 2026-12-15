@@ -38,7 +38,15 @@ computed (so only needed if either \code{variance} or \code{covariance} is
 \code{TRUE}). Possible values are \code{"aalen"} or \code{"greenwood"}}
 
 \item{variance}{Logical value indicating whether standard errors are to be
-calculated (default is \code{TRUE})}
+calculated (default is \code{TRUE})
+If \code{object} was obtained with \code{msfit(..., increments = TRUE)}
+(and \code{method = "aalen"}), (co)variances are computed by the delta
+method from the hazard increments: for \code{method_pt = "prodlim"} as well
+as \code{"exp"}, and, for Cox models with covariates, with the uncertainty
+in the regression coefficients propagated through the derivatives of the
+increments (rather than through differences of \code{varHaz}, which treats
+that part as uncorrelated over time). Without increments, variances are
+not available for \code{method_pt = "exp"}.}
 
 \item{covariance}{Logical value indicating whether covariances of transition
 probabilities for different states are to be calculated (default is

@@ -24,6 +24,14 @@
 #' \code{TRUE}). Possible values are \code{"aalen"} or \code{"greenwood"}
 #' @param variance Logical value indicating whether standard errors are to be
 #' calculated (default is \code{TRUE})
+#' If \code{object} was obtained with \code{msfit(..., increments = TRUE)}
+#' (and \code{method = "aalen"}), (co)variances are computed by the delta
+#' method from the hazard increments: for \code{method_pt = "prodlim"} as well
+#' as \code{"exp"}, and, for Cox models with covariates, with the uncertainty
+#' in the regression coefficients propagated through the derivatives of the
+#' increments (rather than through differences of \code{varHaz}, which treats
+#' that part as uncorrelated over time). Without increments, variances are
+#' not available for \code{method_pt = "exp"}.
 #' @param covariance Logical value indicating whether covariances of transition
 #' probabilities for different states are to be calculated (default is
 #' \code{FALSE})
@@ -125,6 +133,15 @@
         variance <- FALSE
         variance_boot <- TRUE # we want to calculate bootstrapped variances
       }
+    }
+    # delta-method (co)variances from the hazard increments, if available
+    # (msfit(..., increments = TRUE)): also with covariates and for "exp"
+    use_inc <- !variance_boot && (variance || covariance) && method == "aalen" &&
+      !is.null(object$increments$D)
+    if (use_inc) {
+      want_cov <- covariance
+      variance <- FALSE
+      covariance <- FALSE
     }
     stackhaz <- object$Haz
     stackvarhaz <- object$varHaz
@@ -390,6 +407,25 @@
     }
     if (covariance) res2$varMatrix <- varParr
     
+    if (use_inc) {
+      rt <- res2[[1]]$time
+      Varr <- pt_var_increments(object, predt, direction, method_pt, rt)
+      for (s in 1:S) {
+        se <- matrix(0, length(rt), S)
+        for (h in 1:S) se[, h] <- sqrt(pmax(Varr[(h - 1) * S + s, (h - 1) * S + s, ], 0))
+        se <- as.data.frame(se)
+        names(se) <- paste("se", 1:S, sep = "")
+        res2[[s]] <- cbind(as.data.frame(res2[[s]]), se)
+      }
+      if (want_cov) {
+        ffrom <- rep(1:S, S)
+        tto <- rep(1:S, rep(S, S))
+        fromto <- paste("from", ffrom, "to", tto, sep = "")
+        dimnames(Varr) <- list(fromto, fromto, rt)
+        res2$varMatrix <- Varr
+      }
+    }
+
     # Calculate bootstrap se's for probtrans:
     if(variance_boot){
       # Find absorbing states:
