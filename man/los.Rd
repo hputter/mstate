@@ -67,9 +67,14 @@ transitions are counted.}
 values are conditional on \eqn{X(r) = g}, so that subjects may already
 have left (or died) before \code{s}.}
 
-\item{discount}{Continuous discount rate \eqn{r}: time \eqn{u} is weighted
-by \eqn{e^{-r(u - s)}}. For an annual discount rate of 3\% (and time in
-years) use \code{log(1.03)}.}
+\item{discount}{Continuous discount rate \eqn{\rho}: time spent in a state
+at time \eqn{u}, and a transition at time \eqn{u}, are weighted by
+\eqn{e^{-\rho(u - s)}}. For an annual discount rate of 3\% (and time in
+years) use \code{log(1.03)}. Either one number, used for both, or a
+list with separate rates for the time spent in the states and for the
+transitions, e.g. \code{list(los = log(1.03), transitions = 0)}; a
+missing element is 0. In \code{costs()} the state costs are discounted
+with the first and the transition costs with the second.}
 
 \item{start}{Distribution of the state at time \code{s}, for averages over
 the starting states (rows with \code{from = "start"}): \code{NULL}; a

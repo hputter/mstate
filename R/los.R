@@ -4,7 +4,7 @@
 # msfit object, under the product-limit or the matrix-exponential approach.
 #
 # Augmented row vector (n = 2K + T entries, T transitions):
-#   p (K): discounted state occupation e^{-r(u-s)} P(s, u)
+#   p (K): discounted state occupation e^{-rho(u-s)} P(s, u)
 #   e (T): expected discounted numbers of transitions so far
 #   l (K): expected discounted time spent in each state so far
 # Every interval between consecutive event times maps this vector linearly,
@@ -154,6 +154,37 @@ los_chain <- function(st, U, t0, s, tau, discount, method_pt, weights = TRUE) {
 # all targets for the starting states (and the start distribution):
 # vector est with P (K), E (ntr), L (K) per starting row, and weights W
 los_targets <- function(st, from, r, s, tau, discount, start, method_pt, weights) {
+  dl <- los_discount(discount)
+  tg <- los_targets1(st, from, r, s, tau, dl[["los"]], start, method_pt, weights)
+  if (dl[["transitions"]] != dl[["los"]]) {
+    # expected numbers of transitions with their own discount rate
+    tt <- los_targets1(st, from, r, s, tau, dl[["transitions"]], start, method_pt, weights)
+    ec <- st$K + seq_len(st$ntr)
+    tg$F[, ec] <- tt$F[, ec]
+    if (weights) {
+      idx <- c(outer(seq_len(tg$m), (ec - 1) * tg$m, "+"))
+      tg$W[, idx] <- tt$W[, idx]
+    }
+  }
+  tg
+}
+
+# discount rates for time (los) and for transitions: a number (both) or a
+# list / named vector with elements los and transitions
+los_discount <- function(discount) {
+  if (is.list(discount)) discount <- unlist(discount)
+  if (!is.numeric(discount) || any(is.na(discount)) || any(discount < 0))
+    stop("discount must be a non-negative number, or a list with elements los and transitions")
+  if (length(discount) == 1 && is.null(names(discount)))
+    return(c(los = discount, transitions = discount))
+  if (is.null(names(discount)) || !all(names(discount) %in% c("los", "transitions")))
+    stop("discount: use a number or list(los = , transitions = )")
+  out <- c(los = 0, transitions = 0)
+  out[names(discount)] <- discount
+  out
+}
+
+los_targets1 <- function(st, from, r, s, tau, discount, start, method_pt, weights) {
   K <- st$K; ntr <- st$ntr; n <- 2 * K + ntr
   U <- diag(n)[from, , drop = FALSE]
   ch <- los_chain(st, U, r, s, tau, discount, method_pt, weights)
@@ -297,6 +328,13 @@ los_method <- function(method_pt) {
   if (method_pt == "exp") "expm" else method_pt
 }
 
+los_discount_text <- function(discount) {
+  d <- los_discount(discount)
+  if (all(d == 0)) return("")
+  if (d[["los"]] == d[["transitions"]]) return(sprintf(", discount rate %g", d[["los"]]))
+  sprintf(", discount rates %g (time) and %g (transitions)", d[["los"]], d[["transitions"]])
+}
+
 los_states <- function(x, st) {
   if (is.null(x)) {
     absorbing <- apply(is.na(st$tmat), 1, all)
@@ -391,9 +429,14 @@ los_select <- function(m, n, cols) {
 #'   values are conditional on \eqn{X(r) = g}, so that subjects may already
 #'   have left (or died) before \code{s}.
 #' @param tau Horizon; if missing, the last event time.
-#' @param discount Continuous discount rate \eqn{r}: time \eqn{u} is weighted
-#'   by \eqn{e^{-r(u - s)}}. For an annual discount rate of 3\% (and time in
-#'   years) use \code{log(1.03)}.
+#' @param discount Continuous discount rate \eqn{\rho}: time spent in a state
+#'   at time \eqn{u}, and a transition at time \eqn{u}, are weighted by
+#'   \eqn{e^{-\rho(u - s)}}. For an annual discount rate of 3\% (and time in
+#'   years) use \code{log(1.03)}. Either one number, used for both, or a
+#'   list with separate rates for the time spent in the states and for the
+#'   transitions, e.g. \code{list(los = log(1.03), transitions = 0)}; a
+#'   missing element is 0. In \code{costs()} the state costs are discounted
+#'   with the first and the transition costs with the second.
 #' @param start Distribution of the state at time \code{s}, for averages over
 #'   the starting states (rows with \code{from = "start"}): \code{NULL}; a
 #'   vector of probabilities, one per state (fixed); or
@@ -496,7 +539,7 @@ print.msexpect <- function(x, digits = 4, ...) {
   st <- attr(x, "settings")
   cat(sprintf("Expected values over (%g, %g]%s%s (%s%s)\n", st$s, st$tau,
               if (st$r < st$s) sprintf(", given the state at time %g", st$r) else "",
-              if (st$discount > 0) sprintf(", discount rate %g", st$discount) else "",
+              los_discount_text(st$discount),
               st$method_pt,
               if (st$variance != "none") paste0(", ", st$variance, " covariance") else ""))
   y <- as.data.frame(unclass(x))
@@ -522,12 +565,10 @@ los_joint <- function(object, from = NULL, r = s, s = 0, tau, discount = 0,
   fromn <- los_states(from, st)
   if (variance != "none" && is.null(object$increments$D)) variance <- "none"
   if (variance == "robust" && is.null(object$increments$robust)) variance <- "model"
-  ch <- los_chain(st, diag(n)[fromn, , drop = FALSE], r, s, tau, discount,
-                  method_pt, variance != "none")
+  tg <- los_targets(st, fromn, r, s, tau, discount, NULL, method_pt,
+                    variance != "none")
   m <- length(fromn)
-  fac <- exp(discount * (tau - s))
-  cols <- c(rep(fac, K), rep(1, ntr + K))
-  Fm <- sweep(ch$F, 2, cols, "*")
+  Fm <- tg$F
   g <- st$states[fromn]
   nm <- c(outer(g, st$states, function(a, b) sprintf("P[%s,%s]", a, b)),
           outer(g, st$names, function(a, b) sprintf("E[%s,%s]", a, b)),
@@ -535,8 +576,7 @@ los_joint <- function(object, from = NULL, r = s, s = 0, tau, discount = 0,
   est <- stats::setNames(c(Fm), nm)
   vc <- NULL
   if (variance != "none") {
-    W <- sweep(ch$W, 2, rep(cols, each = m), "*")
-    vc <- los_cov(st, W, diag(m * n), variance)
+    vc <- los_cov(st, tg$W, diag(m * n), variance)
     dimnames(vc) <- list(nm, nm)
   }
   list(est = est, vcov = vc, settings = list(r = r, s = s, tau = tau,

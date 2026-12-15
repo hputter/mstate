@@ -141,3 +141,20 @@ expect_equal(los(msf1, s = s, tau = tau, method_pt = "exp")$estimate,
              los(msf1, s = s, tau = tau, method_pt = "expm")$estimate)
 expect_equal(probtrans(msf1, predt = s, method_pt = "expm", variance = FALSE)[[1]],
              probtrans(msf1, predt = s, method_pt = "exp", variance = FALSE)[[1]])
+
+## ---- separate discount rates for time and transitions ----
+dl <- list(los = 0.001, transitions = 0)
+L1 <- los(msf1, s = s, tau = tau, discount = dl, variance = "model")
+L2 <- los(msf1, s = s, tau = tau, discount = 0.001, variance = "model")
+E1 <- transitions(msf1, s = s, tau = tau, discount = dl, variance = "model")
+E2 <- transitions(msf1, s = s, tau = tau, discount = 0, variance = "model")
+expect_equal(L1$estimate, L2$estimate); expect_equal(L1$se, L2$se)
+expect_equal(E1$estimate, E2$estimate); expect_equal(E1$se, E2$se)
+co <- costs(msf1, state_costs = cs, transition_costs = ct, s = s, tau = tau,
+            discount = dl, variance = "model")
+expect_equal(co$estimate[1], sum(L2$estimate[1:3] * cs) + 50 * E2$estimate[3])
+jt3 <- mstate:::los_joint(msf1, from = 1, s = s, tau = tau, discount = dl, variance = "model")
+a <- setNames(numeric(length(jt3$est)), names(jt3$est))
+a[c("L[Tx,Tx]", "L[Tx,PR]", "E[Tx,PR->RelDeath]")] <- c(2, 1, 50)
+expect_equal(sqrt(c(t(a) %*% jt3$vcov %*% a)), co$se[1], tolerance = 1e-10)
+expect_error(los(msf1, s = s, tau = tau, discount = list(costs = 0.1)))
