@@ -12,10 +12,11 @@ los(
   from = NULL,
   s = 0,
   tau,
+  r = s,
   discount = 0,
   start = NULL,
   level = 0.95,
-  method_pt = c("prodlim", "exp"),
+  method_pt = c("prodlim", "expm"),
   variance = c("robust", "model", "none")
 )
 
@@ -24,10 +25,11 @@ transitions(
   from = NULL,
   s = 0,
   tau,
+  r = s,
   discount = 0,
   start = NULL,
   level = 0.95,
-  method_pt = c("prodlim", "exp"),
+  method_pt = c("prodlim", "expm"),
   variance = c("robust", "model", "none")
 )
 
@@ -38,10 +40,11 @@ costs(
   from = NULL,
   s = 0,
   tau,
+  r = s,
   discount = 0,
   start = NULL,
   level = 0.95,
-  method_pt = c("prodlim", "exp"),
+  method_pt = c("prodlim", "expm"),
   variance = c("robust", "model", "none")
 )
 
@@ -54,9 +57,15 @@ costs(
 \item{from}{Starting states at time \code{s} (numbers or names);
 \code{NULL}: all transient states.}
 
-\item{s}{Starting time.}
+\item{s}{Start of the interval \eqn{(s, \tau]} over which times and
+transitions are counted.}
 
 \item{tau}{Horizon; if missing, the last event time.}
+
+\item{r}{Time at which the starting state \code{from} is given,
+\eqn{r \le s}; the default is \code{s}. With \eqn{r < s}, the expected
+values are conditional on \eqn{X(r) = g}, so that subjects may already
+have left (or died) before \code{s}.}
 
 \item{discount}{Continuous discount rate \eqn{r}: time \eqn{u} is weighted
 by \eqn{e^{-r(u - s)}}. For an annual discount rate of 3\% (and time in
@@ -70,7 +79,7 @@ from the model, with its uncertainty included in the standard errors.}
 
 \item{level}{Confidence level.}
 
-\item{method_pt}{\code{"prodlim"} (default) or \code{"exp"}, see Details.}
+\item{method_pt}{\code{"prodlim"} (default) or \code{"expm"}, see Details.}
 
 \item{variance}{\code{"robust"} (default), \code{"model"} or \code{"none"}.}
 
@@ -111,11 +120,12 @@ Two approaches are available. With \code{method_pt = "prodlim"} the
 transition probabilities are the Aalen-Johansen product-limit estimator,
 as in \code{\link{probtrans}}, and the expected numbers of transitions are
 \eqn{\int_{(s,\tau]} P_{gj}(s, u-) dA_{jk}(u)}. With
-\code{method_pt = "exp"} the intensities are taken constant between
+\code{method_pt = "expm"} the intensities are taken constant between
 consecutive event times, with the estimated increment spread over the
 interval; the integrals are then computed exactly with the block-matrix
 exponential of Van Loan (1978), and the transition probabilities are the
-products of matrix exponentials of \code{probtrans(..., method_pt = "exp")}.
+products of matrix exponentials of \code{probtrans(..., method_pt = "expm")}.
+\code{"exp"} is accepted as an alias of \code{"expm"}.
 
 Standard errors are obtained by the functional delta method. The weights
 \eqn{W(v, q)}, the derivatives of an estimate with respect to the hazard
@@ -144,7 +154,9 @@ msbmt <- msprep(time = c(NA, "prtime", "rfstime"),
 c0 <- coxph(Surv(Tstart, Tstop, status) ~ strata(trans), data = msbmt)
 msf0 <- msfit(c0, trans = tmat, increments = TRUE)
 los(msf0, s = 0, tau = 365 * 5)
-transitions(msf0, s = 0, tau = 365 * 5, method_pt = "exp")
+transitions(msf0, s = 0, tau = 365 * 5, method_pt = "expm")
+# length of stay in (1, 5] years, given in Tx at time 0
+los(msf0, r = 0, s = 365, tau = 365 * 5)
 costs(msf0, state_costs = c(Tx = 1, PR = 1, RelDeath = 0),
       transition_costs = c("PR->RelDeath" = 100), tau = 365 * 5)
 }

@@ -17,7 +17,7 @@
 #' @param direction One of \code{"forward"} (default) or \code{"fixedhorizon"},
 #' indicating whether prediction is forward or for a fixed horizon
 #' @param method_pt A character string specifying whether to us product of (I=da)
-#' (\code{"prodlim"}) or product of matrix exponential of dA (\code{"exp"}); for
+#' (\code{"prodlim"}) or product of matrix exponential of dA (\code{"exp"}, or its alias \code{"expm"}); for
 #' backward compatibility default is \code{"prodlim"}
 #' @param method A character string specifying the type of variances to be
 #' computed (so only needed if either \code{variance} or \code{covariance} is
@@ -104,12 +104,13 @@
 #' 
 #' @export 
 `probtrans` <- function(object, predt, direction = c("forward", "fixedhorizon"),
-                        method_pt = c("prodlim", "exp"), method = c("aalen", "greenwood"),
+                        method_pt = c("prodlim", "exp", "expm"), method = c("aalen", "greenwood"),
                         variance = TRUE, covariance = FALSE)
 {
     if (!inherits(object, "msfit"))
         stop("'object' must be a 'msfit' object")
     method_pt <- match.arg(method_pt)
+    if (method_pt == "expm") method_pt <- "exp" # alias
     method <- match.arg(method)
     direction <- match.arg(direction)
     trans <- object$trans

@@ -9,7 +9,7 @@ probtrans(
   object,
   predt,
   direction = c("forward", "fixedhorizon"),
-  method_pt = c("prodlim", "exp"),
+  method_pt = c("prodlim", "exp", "expm"),
   method = c("aalen", "greenwood"),
   variance = TRUE,
   covariance = FALSE
@@ -30,7 +30,7 @@ either the time at which the prediction is made (if \code{direction}=
 indicating whether prediction is forward or for a fixed horizon}
 
 \item{method_pt}{A character string specifying whether to us product of (I=da)
-(\code{"prodlim"}) or product of matrix exponential of dA (\code{"exp"}); for
+(\code{"prodlim"}) or product of matrix exponential of dA (\code{"exp"}, or its alias \code{"expm"}); for
 backward compatibility default is \code{"prodlim"}}
 
 \item{method}{A character string specifying the type of variances to be

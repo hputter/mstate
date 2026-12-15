@@ -153,10 +153,10 @@ los_chain <- function(st, U, t0, s, tau, discount, method_pt, weights = TRUE) {
 
 # all targets for the starting states (and the start distribution):
 # vector est with P (K), E (ntr), L (K) per starting row, and weights W
-los_targets <- function(st, from, s, tau, discount, start, method_pt, weights) {
+los_targets <- function(st, from, r, s, tau, discount, start, method_pt, weights) {
   K <- st$K; ntr <- st$ntr; n <- 2 * K + ntr
   U <- diag(n)[from, , drop = FALSE]
-  ch <- los_chain(st, U, s, s, tau, discount, method_pt, weights)
+  ch <- los_chain(st, U, r, s, tau, discount, method_pt, weights)
   Fm <- ch$F; W <- ch$W
   if (!is.null(start)) {
     if (is.list(start)) {
@@ -246,13 +246,14 @@ los_rowsum <- function(x, g, n) {
 
 # common engine: quantities(Fm) returns list(values, labels, A) where A maps
 # c(Fm) to the values
-los_engine <- function(object, from, s, tau, discount, start, quantities,
+los_engine <- function(object, from, s, tau, r, discount, start, quantities,
                        level, method_pt, variance) {
-  method_pt <- match.arg(method_pt, c("prodlim", "exp"))
+  method_pt <- los_method(method_pt)
   st <- los_setup(object)
   K <- st$K; n <- 2 * K + st$ntr
   if (missing(tau)) tau <- max(st$inc$times)
   if (tau <= s) stop("tau must be larger than s")
+  if (r > s) stop("r must not be after s")
   fromn <- los_states(from, st)
   if (!is.null(start)) {
     if (is.list(start)) start$from <- los_states(start$from, st)
@@ -269,7 +270,7 @@ los_engine <- function(object, from, s, tau, discount, start, quantities,
     warning("no subject ids available for the robust covariance; using the model-based covariance")
     variance <- "model"
   }
-  tg <- los_targets(st, fromn, s, tau, discount, start, method_pt, variance != "none")
+  tg <- los_targets(st, fromn, r, s, tau, discount, start, method_pt, variance != "none")
   qq <- quantities(tg$F, st, c(st$states[fromn], if (!is.null(start)) "start"))
   out <- qq$labels
   out$estimate <- qq$values
@@ -283,11 +284,17 @@ los_engine <- function(object, from, s, tau, discount, start, quantities,
     out$upper <- out$estimate + z * se
   }
   attr(out, "vcov") <- vc
-  attr(out, "settings") <- list(s = s, tau = tau, discount = discount,
+  attr(out, "settings") <- list(r = r, s = s, tau = tau, discount = discount,
                                 start = start, level = level,
                                 method_pt = method_pt, variance = variance)
   class(out) <- c("msexpect", "data.frame")
   out
+}
+
+# "expm" (matrix exponential), with "exp" as in probtrans() as an alias
+los_method <- function(method_pt) {
+  method_pt <- match.arg(method_pt, c("prodlim", "expm", "exp"))
+  if (method_pt == "exp") "expm" else method_pt
 }
 
 los_states <- function(x, st) {
@@ -349,11 +356,12 @@ los_select <- function(m, n, cols) {
 #' transition probabilities are the Aalen-Johansen product-limit estimator,
 #' as in \code{\link{probtrans}}, and the expected numbers of transitions are
 #' \eqn{\int_{(s,\tau]} P_{gj}(s, u-) dA_{jk}(u)}. With
-#' \code{method_pt = "exp"} the intensities are taken constant between
+#' \code{method_pt = "expm"} the intensities are taken constant between
 #' consecutive event times, with the estimated increment spread over the
 #' interval; the integrals are then computed exactly with the block-matrix
 #' exponential of Van Loan (1978), and the transition probabilities are the
-#' products of matrix exponentials of \code{probtrans(..., method_pt = "exp")}.
+#' products of matrix exponentials of \code{probtrans(..., method_pt = "expm")}.
+#' \code{"exp"} is accepted as an alias of \code{"expm"}.
 #'
 #' Standard errors are obtained by the functional delta method. The weights
 #' \eqn{W(v, q)}, the derivatives of an estimate with respect to the hazard
@@ -376,7 +384,12 @@ los_select <- function(m, n, cols) {
 #'   \code{increments = TRUE} (needed for standard errors).
 #' @param from Starting states at time \code{s} (numbers or names);
 #'   \code{NULL}: all transient states.
-#' @param s Starting time.
+#' @param s Start of the interval \eqn{(s, \tau]} over which times and
+#'   transitions are counted.
+#' @param r Time at which the starting state \code{from} is given,
+#'   \eqn{r \le s}; the default is \code{s}. With \eqn{r < s}, the expected
+#'   values are conditional on \eqn{X(r) = g}, so that subjects may already
+#'   have left (or died) before \code{s}.
 #' @param tau Horizon; if missing, the last event time.
 #' @param discount Continuous discount rate \eqn{r}: time \eqn{u} is weighted
 #'   by \eqn{e^{-r(u - s)}}. For an annual discount rate of 3\% (and time in
@@ -392,7 +405,7 @@ los_select <- function(m, n, cols) {
 #'   \code{"Tx->PR"}) or one per transition in their order; \code{NULL} for
 #'   none.
 #' @param level Confidence level.
-#' @param method_pt \code{"prodlim"} (default) or \code{"exp"}, see Details.
+#' @param method_pt \code{"prodlim"} (default) or \code{"expm"}, see Details.
 #' @param variance \code{"robust"} (default), \code{"model"} or \code{"none"}.
 #' @return A data frame of class \code{"msexpect"} with columns \code{from}
 #'   (starting state, or \code{"start"}), \code{state} or \code{transition}
@@ -412,12 +425,14 @@ los_select <- function(m, n, cols) {
 #' c0 <- coxph(Surv(Tstart, Tstop, status) ~ strata(trans), data = msbmt)
 #' msf0 <- msfit(c0, trans = tmat, increments = TRUE)
 #' los(msf0, s = 0, tau = 365 * 5)
-#' transitions(msf0, s = 0, tau = 365 * 5, method_pt = "exp")
+#' transitions(msf0, s = 0, tau = 365 * 5, method_pt = "expm")
+#' # length of stay in (1, 5] years, given in Tx at time 0
+#' los(msf0, r = 0, s = 365, tau = 365 * 5)
 #' costs(msf0, state_costs = c(Tx = 1, PR = 1, RelDeath = 0),
 #'       transition_costs = c("PR->RelDeath" = 100), tau = 365 * 5)
 #' @export
-los <- function(object, from = NULL, s = 0, tau, discount = 0, start = NULL,
-                level = 0.95, method_pt = c("prodlim", "exp"),
+los <- function(object, from = NULL, s = 0, tau, r = s, discount = 0, start = NULL,
+                level = 0.95, method_pt = c("prodlim", "expm"),
                 variance = c("robust", "model", "none")) {
   quantities <- function(Fm, st, fromlab) {
     K <- st$K; n <- 2 * K + st$ntr; m <- nrow(Fm)
@@ -427,15 +442,15 @@ los <- function(object, from = NULL, s = 0, tau, discount = 0, start = NULL,
                              state = rep(st$states, m)),
          A = A)
   }
-  los_engine(object, from, s, tau, discount, start, quantities, level,
+  los_engine(object, from, s, tau, r, discount, start, quantities, level,
              method_pt[1], variance[1])
 }
 
 #' @rdname los
 #' @export
-transitions <- function(object, from = NULL, s = 0, tau, discount = 0,
+transitions <- function(object, from = NULL, s = 0, tau, r = s, discount = 0,
                         start = NULL, level = 0.95,
-                        method_pt = c("prodlim", "exp"),
+                        method_pt = c("prodlim", "expm"),
                         variance = c("robust", "model", "none")) {
   quantities <- function(Fm, st, fromlab) {
     K <- st$K; n <- 2 * K + st$ntr; m <- nrow(Fm)
@@ -445,15 +460,15 @@ transitions <- function(object, from = NULL, s = 0, tau, discount = 0,
                              transition = rep(st$names, m)),
          A = A)
   }
-  los_engine(object, from, s, tau, discount, start, quantities, level,
+  los_engine(object, from, s, tau, r, discount, start, quantities, level,
              method_pt[1], variance[1])
 }
 
 #' @rdname los
 #' @export
 costs <- function(object, state_costs, transition_costs = NULL, from = NULL,
-                  s = 0, tau, discount = 0, start = NULL, level = 0.95,
-                  method_pt = c("prodlim", "exp"),
+                  s = 0, tau, r = s, discount = 0, start = NULL, level = 0.95,
+                  method_pt = c("prodlim", "expm"),
                   variance = c("robust", "model", "none")) {
   st0 <- los_setup(object)
   cs <- los_values(state_costs, st0$states, "state_costs")
@@ -468,7 +483,7 @@ costs <- function(object, state_costs, transition_costs = NULL, from = NULL,
     }
     list(values = c(c(Fm) %*% A), labels = data.frame(from = fromlab), A = A)
   }
-  los_engine(object, from, s, tau, discount, start, quantities, level,
+  los_engine(object, from, s, tau, r, discount, start, quantities, level,
              method_pt[1], variance[1])
 }
 
@@ -479,7 +494,8 @@ costs <- function(object, state_costs, transition_costs = NULL, from = NULL,
 #' @export
 print.msexpect <- function(x, digits = 4, ...) {
   st <- attr(x, "settings")
-  cat(sprintf("Expected values over (%g, %g]%s (%s%s)\n", st$s, st$tau,
+  cat(sprintf("Expected values over (%g, %g]%s%s (%s%s)\n", st$s, st$tau,
+              if (st$r < st$s) sprintf(", given the state at time %g", st$r) else "",
               if (st$discount > 0) sprintf(", discount rate %g", st$discount) else "",
               st$method_pt,
               if (st$variance != "none") paste0(", ", st$variance, " covariance") else ""))
@@ -495,9 +511,9 @@ print.msexpect <- function(x, digits = 4, ...) {
 # Conditional on X(r) = g for g in from; E and L over (s, tau], P = P(r, tau).
 # Returns list(est, vcov) with names "P[g,h]", "E[g,j->k]", "L[g,h]".
 los_joint <- function(object, from = NULL, r = s, s = 0, tau, discount = 0,
-                      method_pt = c("prodlim", "exp"),
+                      method_pt = c("prodlim", "expm"),
                       variance = c("robust", "model", "none")) {
-  method_pt <- match.arg(method_pt)
+  method_pt <- los_method(method_pt[1])
   variance <- match.arg(variance)
   st <- los_setup(object)
   K <- st$K; ntr <- st$ntr; n <- 2 * K + ntr

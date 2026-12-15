@@ -72,7 +72,7 @@ J <- sapply(seq_along(b0), function(k) {
   h <- 1e-5; b1 <- b2 <- b0; b1[k] <- b0[k] + h; b2[k] <- b0[k] - h
   (fb(b1) - fb(b2)) / (2 * h)
 })
-tg <- mstate:::los_targets(st, 1, s, tau, 0, NULL, "exp", TRUE)
+tg <- mstate:::los_targets(st, 1, s, s, tau, 0, NULL, "expm", TRUE)
 A <- mstate:::los_select(1, n, 7:9)
 Wv <- array(tg$W %*% A, c(3, length(st$inc$times), 3))
 WG <- 0
@@ -85,7 +85,7 @@ expect_equal(WG, J, tolerance = 1e-5, check.attributes = FALSE)
 c0b <- coxph(Surv(Tstart, Tstop, status) ~ strata(trans), data = ms, method = "breslow")
 m0b <- msfit(c0b, trans = tmat, increments = TRUE)
 stb <- mstate:::los_setup(m0b)
-tg <- mstate:::los_targets(stb, 1, s, tau, 0, NULL, "prodlim", TRUE)
+tg <- mstate:::los_targets(stb, 1, s, s, tau, 0, NULL, "prodlim", TRUE)
 A <- mstate:::los_select(1, n, 1:3)
 Cp <- mstate:::los_cov(stb, tg$W, A, "model")
 ptb <- probtrans(m0b, predt = s)
@@ -123,3 +123,21 @@ a[c("E[Tx,Tx->PR]", "E[Tx,PR->RelDeath]")] <- c(1, -1)
 b <- setNames(numeric(length(jt$est)), names(jt$est)); b["P[Tx,PR]"] <- 1
 expect_equal(sum(a * jt$est), sum(b * jt$est), tolerance = 1e-10)
 expect_equal(c(t(a) %*% jt$vcov %*% a), c(t(b) %*% jt$vcov %*% b), tolerance = 1e-8)
+
+## ---- conditioning at r < s ----
+r0 <- 50
+Lr <- los(msf1, from = 1, r = r0, s = s, tau = tau, variance = "model")
+Ls <- los(msf1, from = 1, s = s, tau = tau, start = list(from = 1, time = r0),
+          variance = "model")
+expect_equal(Lr$estimate, Ls$estimate[Ls$from == "start"])
+expect_equal(Lr$se, Ls$se[Ls$from == "start"])
+expect_equal(sum(Lr$estimate), tau - s) # all states, incl. absorbing
+jt2 <- mstate:::los_joint(msf1, from = 1:2, r = r0, s = s, tau = tau, variance = "model")
+Er <- transitions(msf1, from = 1:2, r = r0, s = s, tau = tau, variance = "model")
+expect_equal(unname(sqrt(diag(jt2$vcov))[grep("^E", names(jt2$est))]),
+             Er$se[order(rep(1:3, 2))], tolerance = 1e-10)
+# "expm" and its alias "exp" agree; probtrans accepts "expm"
+expect_equal(los(msf1, s = s, tau = tau, method_pt = "exp")$estimate,
+             los(msf1, s = s, tau = tau, method_pt = "expm")$estimate)
+expect_equal(probtrans(msf1, predt = s, method_pt = "expm", variance = FALSE)[[1]],
+             probtrans(msf1, predt = s, method_pt = "exp", variance = FALSE)[[1]])
