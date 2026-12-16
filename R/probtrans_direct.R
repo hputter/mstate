@@ -79,7 +79,7 @@ probtrans_D <- function(int_mat, predt, direction = c("forward", "fixedhorizon")
     #For other transition times, multiply the corresponding matrices
     for(i in 1:n_matrices){
       if (method_pt == "prodlim") P <- P %*% relevant_matrices[, , i ]
-      else if (method_pt == "exp") P <- P %*% survival:::survexpm(relevant_matrices_exp[, , i ])
+      else if (method_pt == "exp") P <- P %*% as.matrix(Matrix::expm(relevant_matrices_exp[, , i ]))
       out[, 2:(n_states +1) , i+1] <- P
     }  
   } else{ #Backward direction
@@ -103,7 +103,7 @@ probtrans_D <- function(int_mat, predt, direction = c("forward", "fixedhorizon")
     #For other transition times, multiply the corresponding matrices
     for(i in 1:n_matrices){
       if (method_pt == "prodlim") P <- relevant_matrices[, , n_matrices + 1 - i ] %*% P
-      else if (method_pt == "exp") P <- survival:::survexpm(relevant_matrices_exp[, , n_matrices + 1 - i ]) %*% P
+      else if (method_pt == "exp") P <- as.matrix(Matrix::expm(relevant_matrices_exp[, , n_matrices + 1 - i ])) %*% P
       out[, 2:(n_states +1) , n_matrices + 1 - i ] <- P
     }
   }
@@ -203,7 +203,7 @@ probtrans_C <- function(int_mat, predt, cutoff, direction = c("forward", "fixedh
     #For other transition times, multiply the corresponding matrices
     for(i in 1:n_matrices){
       if (method_pt == "prodlim") P <- P %*% relevant_matrices[, , i ]
-      else if (method_pt == "exp") P <- P %*% survival:::survexpm(relevant_matrices_exp[, , i ])
+      else if (method_pt == "exp") P <- P %*% as.matrix(Matrix::expm(relevant_matrices_exp[, , i ]))
       out[, 2:(n_states +1) , i+1] <- P
     }  
   } else{ #Backward direction "fixedhorizon"
@@ -227,7 +227,7 @@ probtrans_C <- function(int_mat, predt, cutoff, direction = c("forward", "fixedh
     #For other transition times, multiply the corresponding matrices
     for(i in 1:n_matrices){
       if (method_pt == "prodlim") P <- relevant_matrices[, , n_matrices + 1 - i ] %*% P
-      else if (method_pt == "exp") P <- survival:::survexpm(relevant_matrices_exp[, , n_matrices + 1 - i ]) %*% P
+      else if (method_pt == "exp") P <- as.matrix(Matrix::expm(relevant_matrices_exp[, , n_matrices + 1 - i ])) %*% P
       out[, 2:(n_states +1) , n_matrices + 1 - i ] <- P
     }
   }
