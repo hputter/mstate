@@ -109,7 +109,7 @@ local({
 \title{Tutorial in biostatistics: Competing risks and multi-state models\\
     Analyses using the \mstate package}
 \author{Hein Putter\\
-    Department of Medical Statistics and Bioinformatics\\
+    Department of Biomedical Data Sciences\\
     Leiden University Medical Center\\
     Postzone S-5-P\\
     PO Box 9600\\

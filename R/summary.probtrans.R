@@ -231,7 +231,7 @@ print.summary.probtrans <- function(x, complete=FALSE, ...)
     if (!inherits(x, "summary.probtrans"))
         stop("'x' must be a 'summary.probtrans' object")
     from <- attr(x, "from")
-    tt <- unique(x[[1]]$time) # the time points
+    tt <- unique(x[[from[1]]]$time) # the time points (x[[1]] is NULL if 1 is not in from)
     nt <- length(tt)
     if (nt<=12 | complete) {
         for (k in from) {
