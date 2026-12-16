@@ -48,6 +48,7 @@ Suggests:
     cmprsk,
     ggplot2,
     knitr,
+    quarto,
     rmarkdown,
     relsurv (>= 2.2-5), 
     tinytest
@@ -59,6 +60,6 @@ NeedsCompilation: yes
 Repository: CRAN
 Packaged: 2019-12-11 12:02:31 UTC; hputter Date/Publication: 2019-12-11 12:30:03 UTC
 BugReports: https://github.com/hputter/mstate/issues
-VignetteBuilder: knitr
+VignetteBuilder: knitr, quarto
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
