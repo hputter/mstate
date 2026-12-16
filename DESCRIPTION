@@ -47,6 +47,7 @@ Imports:
 Suggests: 
     cmprsk,
     ggplot2,
+    formatR,
     knitr,
     quarto,
     rmarkdown,
