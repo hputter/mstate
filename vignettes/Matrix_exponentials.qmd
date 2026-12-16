@@ -71,7 +71,7 @@ $$
 $$
 but this is hardly ever done in practice.
 
-# The Aalen-Johansen estimator in Markov multi-state models
+## The Aalen-Johansen estimator in Markov multi-state models
 
 Suppose that $X(t)$ is a Markov multi-state model with state space $1, \ldots, K$. Define the transition specific hazard of transition $k \to \ell$ as
 $$
@@ -110,13 +110,13 @@ Both in standard survival and in multi-state models there is an advantage of usi
 $$
   \widehat{\mathbf{P}}(s, t \mid X^*) = \prod_{s < t_j \leq t} \exp\left( \Delta \widehat{\mathbf{A}}(t_j \mid X^*) \right),
 $$ {#eq-AJestXexpm}
-where $\exp(\B)$ is the matrix exponential of the square matrix $\B$, defined as $\exp(\B) = \mathbf{I} + \B + \frac{\B^2}{2!} + \frac{\B^3}{3!} + \ldots$. If the row sums of $\B$ equal 0, then it can be shown that the row sums of $\exp(\B)$ equal 1. This is actually quite easy to see. If the dimension of $\B$ is $K \times K$, let $\mathbf{0}$ and $\mathbf{1}$ be $K$-vectors of 0's and 1's, respectively. With this notation, the fact that the row sums of $\B$ are 0 can equivalently be expressed as $\B \mathbf{1} = \mathbf{0}$. Then $\exp(\B) \mathbf{1} = (\mathbf{I} + \B + \frac{\B^2}{2!} + \frac{\B^3}{3!} + \ldots) \mathbf{1}$, for which all of the terms with (powers of) $\B$, when multiplied with $\mathbf{1}$, give $\mathbf{0}$. As a result, we see that $\exp(\B) \mathbf{1} = \mathbf{I} \mathbf{1} = \mathbf{1}$.
+where $\exp(\B)$ is the *matrix exponential* of the square matrix $\B$, defined as $\exp(\B) = \mathbf{I} + \B + \frac{\B^2}{2!} + \frac{\B^3}{3!} + \ldots$. If the row sums of $\B$ equal 0, then it can be shown that the row sums of $\exp(\B)$ equal 1. This is actually quite easy to see. If the dimension of $\B$ is $K \times K$, let $\mathbf{0}$ and $\mathbf{1}$ be $K$-vectors of 0's and 1's, respectively. With this notation, the fact that the row sums of $\B$ are 0 can equivalently be expressed as $\B \mathbf{1} = \mathbf{0}$. Then $\exp(\B) \mathbf{1} = (\mathbf{I} + \B + \frac{\B^2}{2!} + \frac{\B^3}{3!} + \ldots) \mathbf{1}$, for which all of the terms with (powers of) $\B$, when multiplied with $\mathbf{1}$, give $\mathbf{0}$. As a result, we see that $\exp(\B) \mathbf{1} = \mathbf{I} \mathbf{1} = \mathbf{1}$.
 
 The next section shows some examples of matrix exponentials in simple settings, corresponding to possible matrices of hazard increments in simple multi-state settings. @sec-meaning explains what replacing $\bI + \dA$ by $\exp(\dA)$ means in terms of hazards, @sec-variance derives the variance of the resulting estimator, @sec-mstate shows how everything is implemented in mstate, and @sec-differences looks at the differences between `method_pt = "prodlim"` and `method_pt = "expm"`, including some desirable and possibly less desirable properties of the exponential relation.
 
 # Matrix exponentials
 
-We use the `expm()` function from the Matrix package, which mstate also uses internally, both for the transition probabilities and for the variance computations. (The internal function `survexpm()` of the survival package is meant for rate matrices only; it takes shortcuts that give wrong results for the block matrices needed below.) In the first example `dA` represents the estimated hazard increments in an illness death model at some transition time point $t_j$, with $\Delta \widehat{A}_{12}(t_j) = 0.03$, $\Delta \widehat{A}_{13}(t_j) = 0.07$, and $\Delta \widehat{A}_{23}(t_j) = 0.02$.
+We use the `expm()` function from the Matrix package, which mstate also uses internally, both for the transition probabilities and for the variance computations. (The internal function `survexpm()` of the survival package is meant for rate matrices only; it takes shortcuts that give wrong results for the block matrices needed below.) In the first example `dA` represents the estimated hazard increments in an illness death model at some hypothetical transition time point $t_j$, with $\Delta \widehat{A}_{12}(t_j) = 0.03$, $\Delta \widehat{A}_{13}(t_j) = 0.07$, and $\Delta \widehat{A}_{23}(t_j) = 0.02$.
 
 ```{r}
 dA <- matrix(c(-0.1, 0.03, 0.07,
@@ -159,7 +159,7 @@ diag(1, 3) + dA # I + dA
 as.matrix(Matrix::expm(dA))
 exp(-0.1) # so has exp(-0.1) on first diagonal
 ```
-With a single transition $1 \to 2$ with increment $a$, $\exp(\dA)$ has $e^{-a}$ and $1 - e^{-a}$ in the first row, instead of $1 - a$ and $a$. This is exactly the difference between the Kaplan-Meier and the "Breslow" (or Fleming-Harrington) estimator $\exp(-\widehat{A})$ in standard survival.
+With a single transition $1 \to 2$ with increment $a$, $\exp(\dA)$ has $e^{-a}$ and $1 - e^{-a}$ in the first row, instead of $1 - a$ and $a$. This is exactly the difference between the Kaplan-Meier and the "Breslow" (or Fleming-Harrington) estimator $\exp(-\widehat{A}(t))$ in standard survival.
 
 ```{r}
 # Only transitions taking place from one state
@@ -171,7 +171,7 @@ diag(1, 3) + dA # I + dA
 as.matrix(Matrix::expm(dA))
 exp(-0.15) # so has exp(-0.15) on first diagonal
 ```
-With several transitions out of one state only (competing risks), the first row of $\exp(\dA)$ is $e^{-a}$ on the diagonal, with $a = \sum_\ell \Delta \widehat{A}_{1\ell}$, and $(1 - e^{-a}) \Delta \widehat{A}_{1\ell} / a$ for the destination states: the probability of leaving is $1 - e^{-a}$, and it is divided over the destinations in proportion to the increments.
+With several transitions out of one state only (as in competing risks), the first row of $\exp(\dA)$ is $e^{-a}$ on the diagonal, with $a = \sum_\ell \Delta \widehat{A}_{1\ell}$, and $(1 - e^{-a}) \Delta \widehat{A}_{1\ell} / a$ for the destination states: the probability of leaving is $1 - e^{-a}$, and it is divided over the destinations in proportion to the increments.
 
 ```{r}
 # Two transitions taking place, but only one from each state
@@ -222,9 +222,10 @@ $$
 Its cumulative hazard $\widetilde{\bA}$ is the continuous, piecewise-linear interpolation of the Nelson-Aalen (or Breslow) estimator $\widehat{\bA}$, which coincides with $\widehat{\bA}$ at the event times. For constant intensities the product integral can be calculated explicitly: over an interval of length $h_j$ it equals $\exp(\mathbf{Q}_j h_j) = \exp(\dA(t_j))$. Hence
 $$
   \widehat{\bP}_{\mathrm{e}}(s,t) := \prod_{s < t_j \leq t} \exp\left( \dA(t_j) \right)
+  = \prod_{s < t_j \leq t} \Prodi_{t_{j-1} < u \leq t_j} \exp\left( \mathrm{d} \widetilde{\bA}(u) \right)
   = \Prodi_{s < u \leq t} \left( \bI + \mathrm{d} \widetilde{\bA}(u) \right),
 $$ {#eq-interp}
-whereas the Aalen-Johansen estimator $\widehat{\bP}_{\mathrm{pl}}(s,t) = \prod (\bI + \dA(t_j))$ of @eq-AJest is the product integral of the step function $\widehat{\bA}$ itself. **Both estimators apply the same map (the product integral) to two estimators of the same cumulative hazard**: the step function $\widehat{\bA}$ and its linear interpolation $\widetilde{\bA}$. This interpretation explains all the properties seen above:
+for $s$ and $t$ equal to $0$ or to one of the event times $t_j$. The middle expression uses that the intensity is constant within each interval, so that the product integral over $(t_{j-1}, t_j]$ is $\exp(\dA(t_j))$; the last equality holds because $\widetilde{\bA}$ is continuous, and for a continuous cumulative hazard the product integrals of $\exp(\mathrm{d}\widetilde{\bA})$ and of $\bI + \mathrm{d}\widetilde{\bA}$ coincide. Between event times the two sides differ: $\widehat{\bP}_{\mathrm{e}}$ is a step function, whereas the right-hand side changes continuously. The Aalen-Johansen estimator $\widehat{\bP}_{\mathrm{pl}}(s,t) = \prod (\bI + \dA(t_j))$ of @eq-AJest is the product integral of the step function $\widehat{\bA}$ itself. **Both estimators apply the same map (the product integral) to two estimators of the same cumulative hazard**: the step function $\widehat{\bA}$ and its linear interpolation $\widetilde{\bA}$. This interpretation explains all the properties seen above:
 
 * $\exp(\dA)$ is always a proper stochastic matrix (non-negative elements, row sums one), because it is the transition matrix of a genuine Markov process.
 * Within an interval, a subject can make several transitions, such as $1 \to 2 \to 3$ in the last example; this gives the second-order terms.
@@ -238,7 +239,10 @@ $$
   \exp \begin{pmatrix} \mathbf{A}_1 & \mathbf{H} \\ \mathbf{0} & \mathbf{A}_2 \end{pmatrix}
   = \begin{pmatrix} e^{\mathbf{A}_1} & \int_0^1 e^{(1-x) \mathbf{A}_1} \mathbf{H} e^{x \mathbf{A}_2} \mathrm{d}x \\ \mathbf{0} & e^{\mathbf{A}_2} \end{pmatrix}.
 $$ {#eq-vanloan}
-With $\mathbf{A}_1 = \dA$, $\mathbf{A}_2 = \mathbf{0}$ and $\mathbf{H} = \bI$, the upper-right block is $\int_0^1 \exp(x \dA) \mathrm{d}x$, the expected fraction of the interval spent in each state (used for the expected length of stay); with $\mathbf{A}_1 = \mathbf{A}_2 = \dA$ it is the Fréchet derivative of the matrix exponential, used for the variance.
+This identity is used in two different ways, depending on what is put in the blocks.
+
+* *Integrals over an interval.* With $\mathbf{A}_1 = \dA$, $\mathbf{A}_2 = \mathbf{0}$ and $\mathbf{H} = \bI$, the upper-right block is $\int_0^1 \exp(x \dA) \, \mathrm{d}x$. Its $(g,h)$ element is the expected fraction of the interval $(t_{j-1}, t_j]$ spent in state $h$ by a subject that is in state $g$ at the start of the interval, under the piecewise-constant model. Summed over intervals (and multiplied by the interval lengths) this gives the expected length of stay, and multiplied by the increments the expected numbers of transitions, exactly for that model; this is how `los()`, `transitions()` and `costs()` compute their estimates, also with discounting (replace $\dA$ by $\dA - \rho h_j \bI$ in the upper-left block).
+* *Derivatives of the matrix exponential.* With $\mathbf{A}_1 = \mathbf{A}_2 = \dA$ and $\mathbf{H}$ a direction of change, the upper-right block is $\int_0^1 e^{(1-x)\dA} \mathbf{H} e^{x \dA} \, \mathrm{d}x = \mathbf{L}(\dA, \mathbf{H})$, the Fréchet derivative of the matrix exponential at $\dA$ in direction $\mathbf{H}$: the first-order change of $\exp(\dA)$ when $\dA$ changes by $\varepsilon \mathbf{H}$. These derivatives are the weights of the delta method in @sec-variance, for `probtrans()` as well as for `los()` and `transitions()`.
 
 # The variance of $\widehat{\bP}_{\mathrm{e}}(s,t)$ {#sec-variance}
 
@@ -266,7 +270,7 @@ $$
   &\quad = \sum_{s < t_j \leq t} \left\{ \widehat{\bP}(t_j,t)^\top \otimes \widehat{\bP}(s,t_j-) \right\} \widehat{\Cov}\left\{ \vecop \dA(t_j) \right\} \left\{ \widehat{\bP}(t_j,t) \otimes \widehat{\bP}(s,t_j-)^\top \right\}.
 \end{aligned}
 $$ {#eq-plugin}
-The recursions in `probtrans()` evaluate this sum one event time at a time.
+The recursions in `probtrans()` evaluate this sum one event time at a time, forward in $t$ or, for fixed horizon, backward in $s$; see Andersen et al. (1993, Section IV.4.1) for the Greenwood-type recursion and de Wreede et al. (2010) for the recursions as implemented in mstate.
 
 ## The matrix exponential: chain rule
 
@@ -507,10 +511,6 @@ rbind(prodlim = p12(pt8_prodlim), expm = p12(pt8_expm))
 ```
 The largest increment of transition 3 is 0.21, so after multiplication by 8 the matrix $\bI + \dA$ gets negative diagonal elements at several time points (`probtrans()` warns), and the product-limit estimate of the probability of being in the relapse state, starting from SCT, becomes negative. The matrix exponential gives a proper probability at every time. For scenario calculations of this kind the exponential version is the coherent choice.
 
-## Small samples
-
-In a small simulation (illness-death model with recovery, constant hazards, 500 replications; details in the theory note), both estimators have accurate standard errors for $n = 200$ (coverage 94-97%). For $n = 50$ coverage drops to 90-94% for both; the matrix exponential then has a somewhat larger bias for the absorbing state ($-0.021$ against $-0.004$ for a true $P_{13}(0, 3) = 0.495$), the multi-state analogue of the upward bias of $\exp(-\widehat{A})$ for survival.
-
 ## Expected length of stay and numbers of transitions
 
 The same choice is available in `los()`, `transitions()` and `costs()`, which use Van Loan's identity (@eq-vanloan) to integrate the piecewise-constant model exactly, and the same weights for their standard errors:
@@ -524,7 +524,7 @@ transitions(msf0, from = 1, tau = 2000, method_pt = "expm", variance = "model")
 
 * `method_pt = "expm"` is the product integral of the linearly interpolated cumulative hazard, i.e. the Aalen-Johansen estimator for piecewise-constant hazards between event times. It always gives proper transition matrices.
 * It is asymptotically equivalent to `method_pt = "prodlim"`; its delta-method variance is the product-limit one with one extra factor, the Fréchet derivative of the matrix exponential, computed exactly with Van Loan's block identity.
-* In typical data the two give practically identical estimates and standard errors. The exponential version is to be preferred when increments are large (covariate profiles with high hazards, scenarios); the product limit is slightly less biased in very small samples.
+* In typical data the two give practically identical estimates and standard errors. The exponential version is to be preferred when increments are large (covariate profiles with high hazards, scenarios).
 * With covariates, the new standard errors (`msfit(..., increments = TRUE)`) should be used for either method.
 
 # References
