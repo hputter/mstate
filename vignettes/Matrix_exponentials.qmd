@@ -519,7 +519,7 @@ los(msf0, from = 1, tau = 2000, method_pt = "prodlim", variance = "model")
 los(msf0, from = 1, tau = 2000, method_pt = "expm", variance = "model")
 transitions(msf0, from = 1, tau = 2000, method_pt = "expm", variance = "model")
 ```
-Note that under `method_pt = "expm"` the expected length of stay is the integral of the continuously changing transition probabilities of the piecewise-constant model (the right-hand side of @eq-interp between event times), not of the step function $\widehat{\bP}_{\mathrm{e}}(s,t)$; under `method_pt = "prodlim"` it is the integral of the step function $\widehat{\bP}_{\mathrm{pl}}(s,t)$, as in `ELOS()`. The two coincide at the event times and the difference is asymptotically negligible, but it explains small differences between the two expected lengths of stay beyond those in the transition probabilities.
+Note that under `method_pt = "expm"` the expected length of stay is the integral of the continuously changing transition probabilities of the piecewise-constant model (the right-hand side of @eq-interp between event times), not of the step function $\widehat{\bP}_{\mathrm{e}}(s,t)$; under `method_pt = "prodlim"` it is the integral of the step function $\widehat{\bP}_{\mathrm{pl}}(s,t)$, as in `ELOS()`. The continuous and the step-function curves coincide at the event times, and the difference is asymptotically negligible, but it explains small differences between the two expected lengths of stay beyond those in the transition probabilities.
 
 ## Summary
 
