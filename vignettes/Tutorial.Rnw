@@ -111,9 +111,8 @@ local({
 \author{Hein Putter\\
     Department of Biomedical Data Sciences\\
     Leiden University Medical Center\\
-    Postzone S-5-P\\
-    PO Box 9600\\
-    2300 RC\ \ Leiden\\
+    Einthovenweg 20\\
+    2333 ZC\ \ Leiden\\
     The Netherlands\\
     E-mail: \texttt{h.putter@lumc.nl}}
 
@@ -387,9 +386,9 @@ It is easier to use the \Rfunction{summary} method for \Rclass{probtrans} object
 <<label=pt12>>=
 summary(pt, from=2)
 @
-From state 2 it is only possible to visit state 3 or to remain in state 2. The probability of going to state 1 is 0. The predictions $\hat{P}_{1h}(0,t)$ from state 1 in \Ritem{[[1]]} are perhaps of most interest here.
+From state 2 it is only possible to visit state 3 or to remain in state 2. The probability of going to state 1 is 0. The predictions $\hat{P}_{1h}(0,t)$ from state 1 in \Ritem{[[1]]} are perhaps of most interest here. Instead of the head and tail, predictions at specific time points can be requested with the \Rfunarg{times} argument, here yearly up to 7 years after transplant.
 <<label=pt11>>=
-summary(pt, from=1)
+summary(pt, from=1, times=0:7)
 @
 But we see that we do not have enough information to create Figure 15 of \tut, since the probability of the relapse/death state (\Rcolumn{pstate3}) does not distinguish between relapse/death before or after \PR. The remedy is actually easy in this case. Consider a different \msm with two RelDeath states, the first one (state 3) after \PR, the second one (state 4) without \PR. The transition matrix of this \msm is defined as
 <<label=tmat22>>=
