@@ -12,6 +12,16 @@
 #' at time s, is given by the integral from s to tau of P_gh(s,t), see for
 #' instance Beyersmann and Putter (2014).
 #' 
+#' For a \code{probtrans} object obtained with \code{method_pt = "prodlim"},
+#' the result equals the point estimates of
+#' \code{\link{los}(object, s = predt, tau = tau, method_pt = "prodlim")},
+#' with \code{object} the \code{"msfit"} object used in \code{probtrans}.
+#' \code{\link{los}} also gives standard errors and covariances (with
+#' \code{msfit(..., increments = TRUE)}), discounting, conditioning on the
+#' state at an earlier time, and the exact integral for
+#' \code{method_pt = "expm"}; \code{ELOS} always integrates the step
+#' functions in \code{pt}.
+#' 
 #' @param pt An object of class \code{"probtrans"}
 #' @param tau The horizon until which ELOS is calculated; if missing, the
 #' maximum of the observed transition times is taken
@@ -20,6 +30,7 @@
 #' (the smallest time point, should be equal to the \code{predt} value in the
 #' call to \code{\link{probtrans}}. The row- and column names of the matrix
 #' have been named "from1" until "fromK" and "in1" until "inK", respectively.
+#' @seealso \code{\link{los}}, \code{\link{transitions}}, \code{\link{costs}}
 #' @author Hein Putter \email{H.Putter@@lumc.nl}
 #' @keywords univar
 #' @examples

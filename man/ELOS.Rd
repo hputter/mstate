@@ -32,6 +32,16 @@ state can be positive until infinity, resulting in infinite values. The
 (restricted, until tau) expected length of stay in state h, given in state g
 at time s, is given by the integral from s to tau of P_gh(s,t), see for
 instance Beyersmann and Putter (2014).
+
+For a \code{probtrans} object obtained with \code{method_pt = "prodlim"},
+the result equals the point estimates of
+\code{\link{los}(object, s = predt, tau = tau, method_pt = "prodlim")},
+with \code{object} the \code{"msfit"} object used in \code{probtrans}.
+\code{\link{los}} also gives standard errors and covariances (with
+\code{msfit(..., increments = TRUE)}), discounting, conditioning on the
+state at an earlier time, and the exact integral for
+\code{method_pt = "expm"}; \code{ELOS} always integrates the step
+functions in \code{pt}.
 }
 \examples{
 
@@ -65,6 +75,9 @@ ELOS(pt)
 # Restricted ELOS until tau=10
 ELOS(pt, tau=10)
 
+}
+\seealso{
+\code{\link{los}}, \code{\link{transitions}}, \code{\link{costs}}
 }
 \author{
 Hein Putter \email{H.Putter@lumc.nl}
