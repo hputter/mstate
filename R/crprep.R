@@ -337,8 +337,8 @@ function(Tstop, status, data, trans=1, cens=0, Tstart=0, id, strata,
     data.weight <- create.wData.omega(Tstart, Tstop, status, num.id, strata.num, failcode, cens)
     if(len.strat==1){ # no strata
       tmp.time <- data.weight$Tstop
-      data.weight$weight.cens <- summary(surv.cens, times=tmp.time)$surv
-      if(calc.trunc) data.weight$weight.trunc <- summary(surv.trunc, times=-tmp.time)$surv
+      data.weight$weight.cens <- summary(surv.cens, times=tmp.time, extend=TRUE)$surv
+      if(calc.trunc) data.weight$weight.trunc <- summary(surv.trunc, times=-tmp.time, extend=TRUE)$surv
     } else {
       data.weight <- split(data.weight,data.weight$strata)
       if(is.na(strat[len.strat])) {
@@ -349,8 +349,8 @@ function(Tstop, status, data, trans=1, cens=0, Tstart=0, id, strata,
       for(tmp.strat in 1:(len.strat-is.na(strat[len.strat]))){
         tmp.sel <- !is.na(strata.num) & strata.num==tmp.strat
         tmp.time <- data.weight[[tmp.strat]]$Tstop
-        data.weight[[tmp.strat]]$weight.cens <- summary(surv.cens[tmp.strat], times=tmp.time)$surv
-        if(calc.trunc) data.weight[[tmp.strat]]$weight.trunc <- summary(surv.trunc[tmp.strat], times=-tmp.time)$surv
+        data.weight[[tmp.strat]]$weight.cens <- summary(surv.cens[tmp.strat], times=tmp.time, extend=TRUE)$surv
+        if(calc.trunc) data.weight[[tmp.strat]]$weight.trunc <- summary(surv.trunc[tmp.strat], times=-tmp.time, extend=TRUE)$surv
       }
       data.weight <- do.call("rbind", data.weight)
     }
@@ -362,6 +362,10 @@ function(Tstop, status, data, trans=1, cens=0, Tstart=0, id, strata,
     if(calc.trunc) {
       data.weight$weight.trunc <- unlist(tapply(data.weight$weight.trunc, data.weight$id, FUN=function(x) if(length(x)==1&!is.na(x[1])) 1 else x/x[1]))
     }
+    
+    ## Keep only rows with positive weights (with strata, weights can become zero)
+    data.weight <- data.weight[!(data.weight$weight.cens %in% 0), ]
+    if(calc.trunc) data.weight <- data.weight[!(data.weight$weight.trunc %in% 0), ]
 
     tbl <- table(data.weight$id)
 
