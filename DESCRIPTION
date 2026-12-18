@@ -7,7 +7,7 @@ Authors@R: c(
   person(
     given = "Hein",
     family = "Putter",
-    role = c("aut", "cre"),
+    role = "aut",
     email = "H.Putter@lumc.nl"),
   person(
     given = "Liesbeth C.",
@@ -27,7 +27,7 @@ Authors@R: c(
   person(
     given = "Edouard F.",
     family = "Bonneville",
-    role = "aut"
+    role = c("aut", "cre")
   ),
   person(
     given = "Damjan",
