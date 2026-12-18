@@ -316,7 +316,7 @@
             if (direction=="forward") 
             {  
                 if (method_pt == "prodlim") P <- P %*% IplusdA
-                else if (method_pt == "exp") P <- P %*% survival:::survexpm(dA)
+                else if (method_pt == "exp") P <- P %*% survexpm(dA)
                 if (variance) {
                     tmp1 <- kronecker(t(IplusdA),diag(S)) %*% varP %*% kronecker(IplusdA,diag(S))
                     tmp2 <- kronecker(diag(S),P) %*% vardA %*% kronecker(diag(S),t(P))
@@ -330,7 +330,7 @@
                     varP <- tmp1+tmp2
                 }
                 if (method_pt == "prodlim") P <- IplusdA %*% P
-                else if (method_pt == "exp") P <- survival:::survexpm(dA) %*% P
+                else if (method_pt == "exp") P <- survexpm(dA) %*% P
             }
         }
         if (method=="greenwood")
@@ -343,7 +343,7 @@
                     varP <- tmp1 + tmp2
                 }
               if (method_pt == "prodlim") P <- P %*% IplusdA
-              else if (method_pt == "exp") P <- P %*% survival:::survexpm(dA)
+              else if (method_pt == "exp") P <- P %*% survexpm(dA)
             }
             else {
                 if (variance) {
@@ -352,7 +352,7 @@
                     varP <- tmp1+tmp2
                 }
               if (method_pt == "prodlim") P <- IplusdA %*% P
-              else if (method_pt == "exp") P <- survival:::survexpm(dA) %*% P
+              else if (method_pt == "exp") P <- survexpm(dA) %*% P
             }
         }
         if (variance) {
