@@ -86,12 +86,24 @@ importFrom(graphics,
 importFrom(lattice,xyplot)
 importFrom(rlang,.data)
 importFrom(stats,
+  aggregate,
+  approx,
+  approxfun,
   as.formula,
   delete.response,
   formula,
   model.frame,
   model.matrix,
-  predict
+  model.offset,
+  model.response,
+  predict,
+  qnorm,
+  quantile,
+  rnorm,
+  rpois,
+  terms,
+  time,
+  weighted.mean
 )
 importFrom(utils,
   flush.console,
