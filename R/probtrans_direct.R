@@ -185,7 +185,14 @@ probtrans_C <- function(int_mat, predt, cutoff, direction = c("forward", "fixedh
     stop("Please specify prediction time 'predt' within study time (boundaries also not allowed).
          Transition probabilities could not be calculated.")
   }
-  
+
+  if(method_pt == "exp"){
+    relevant_matrices_exp <- relevant_matrices
+    for(k in 1:n_matrices){
+      relevant_matrices_exp[, , k] <- relevant_matrices_exp[, , k] - diag(n_states)
+    }
+  }
+
   #We are certain to stay in initial state at initial time point ("forward")
   #and final time point ("fixedhorizon")
   P <- diag(n_states)
