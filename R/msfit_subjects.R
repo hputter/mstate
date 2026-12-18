@@ -1,7 +1,7 @@
 #' Compute subject-specific transition hazards for multiple subjects at once
 #' 
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #' 
 #' This function computes subject-specific or overall cumulative transition
 #' hazards for each of the possible transitions in the multi-state model.
@@ -106,6 +106,7 @@
 #' plot(msf_subj1)
 #' 
 #' @export 
+#' @md
 msfit_subjects <- function(object, newdata, trans){
   
   
@@ -214,7 +215,7 @@ msfit_subjects <- function(object, newdata, trans){
 #' object.
 #' 
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #' 
 #' Obtain an 'msfit' object for a single subject from an 'msfit.subjects' 
 #' object.
@@ -232,7 +233,7 @@ msfit_subjects <- function(object, newdata, trans){
 #' 
 #' 
 #' @export
-#' 
+#' @md
 
 msfit_subjects_to_msfit <- function(object, id){
   

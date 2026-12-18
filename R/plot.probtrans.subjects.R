@@ -2,7 +2,7 @@
 #' Plot an object of class \code{"probtrans.subjects"}
 #' 
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #' 
 #' Plots the transition probabilities for a specific subject. Wrapper for 
 #' \code{\link[mstate:plot.probtrans]{plot.probtrans}}
@@ -62,7 +62,7 @@
 #' # ggplot version - see vignette for details
 #' library(ggplot2)
 #' plot(pt,id=1,ord=c(2,3,1), use.ggplot = TRUE)
-#' 
+#' @md
 
 
 plot.probtrans.subjects <- function(x, id, ...){

@@ -2,7 +2,7 @@
 % Please edit documentation in R/msfit_subjects.R
 \name{msfit_subjects_to_msfit}
 \alias{msfit_subjects_to_msfit}
-\title{Obtain an 'msfit' object for a single subject from an 'msfit.subjects' 
+\title{Obtain an 'msfit' object for a single subject from an 'msfit.subjects'
 object.}
 \usage{
 msfit_subjects_to_msfit(object, id)
@@ -18,7 +18,7 @@ An \code{\link[mstate:msfit]{msfit}} object for a single subject.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Obtain an 'msfit' object for a single subject from an 'msfit.subjects' 
+Obtain an 'msfit' object for a single subject from an 'msfit.subjects'
 object.
 }
 \seealso{

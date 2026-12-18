@@ -16,7 +16,7 @@
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Plots the transition probabilities for a specific subject. Wrapper for 
+Plots the transition probabilities for a specific subject. Wrapper for
 \code{\link[mstate:plot.probtrans]{plot.probtrans}}
 }
 \details{
@@ -63,7 +63,6 @@ par(mfrow=c(1,1))
 # ggplot version - see vignette for details
 library(ggplot2)
 plot(pt,id=1,ord=c(2,3,1), use.ggplot = TRUE)
-
 }
 \author{
 Hein Putter and Daniel Gomon

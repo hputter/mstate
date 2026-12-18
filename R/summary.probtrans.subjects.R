@@ -1,7 +1,7 @@
 #' Summary method for a probtrans.subjects object
 #' 
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #' 
 #' Summary method for an object of class 'probtrans.subjects'. It prints a selection of
 #' the estimated transition probabilities. Wrapper for 
@@ -70,6 +70,7 @@
 #' 
 #' 
 #' @export
+#' @md
 summary.probtrans.subjects <- function(object, id, times, from=1, to=0,
                                        extend=FALSE, ...)
 {

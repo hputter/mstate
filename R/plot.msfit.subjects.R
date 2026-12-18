@@ -1,7 +1,7 @@
 #' Plot method for an msfit.subjects object
 #' 
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #' 
 #' Plot method for an object of class \code{"msfit.subjects"}. It plots the estimated
 #' cumulative transition intensities in the multi-state model for a single subject.
@@ -60,6 +60,7 @@
 #' par(mfrow=c(1,1))
 #' 
 #' @export 
+#' @md
 plot.msfit.subjects <- function(x, 
                        id,
                        ...) {

@@ -1,7 +1,7 @@
 #' Compute subject-specific transition probabilities
 #' 
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #' 
 #' This function computes subject-specific transition probabilities
 #' in multi-state models.
@@ -81,6 +81,7 @@
 #' pt[[1]]
 #' 
 #' @export 
+#' @md
 `probtrans_subjects` <- function(object,predt,direction=c("forward","fixedhorizon")){
   
   #Check if input is a msfit.subjects object

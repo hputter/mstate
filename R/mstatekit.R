@@ -3,7 +3,7 @@
 #' Box-and-arrow diagram of a multi-state model with observed counts
 #'
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #'
 #' Draws one box per state and one arrow per possible transition of the
 #' multi-state model underlying \code{ms_data}. Arrows are labelled with the
@@ -77,6 +77,7 @@
 #'
 #' @importFrom graphics grconvertX grconvertY par plot polygon rect segments text
 #' @export
+#' @md
 boxes_ms <- function(ms_data, atTime = NA, box.lwd = 3, arrow.length = 0.3,
                      arrow.lwd = 0.3, title = "", xleft, ytop, xright = NA,
                      ybottom = NA, box.width = NA, box.height = NA,
@@ -279,7 +280,7 @@ draw_arrow <- function(x0, y0, x1, y1, length, lwd = 1, head.lwd = 1, lty = 1,
 #' Automatic box-and-arrow diagram of a multi-state model with observed counts
 #'
 #' @description
-#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' `r lifecycle::badge("experimental")`
 #' The layout search and the arguments may still change.
 #'
 #' Draws one box per state and one arrow per possible transition of the
@@ -370,6 +371,7 @@ draw_arrow <- function(x0, y0, x1, y1, length, lwd = 1, head.lwd = 1, lty = 1,
 #' 
 #' @importFrom graphics par plot.new plot.window polygon rect segments strheight strwidth text title
 #' @export
+#' @md
 msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NULL,
                     share = TRUE, names = NULL, title = NULL, show.unused = TRUE,
                     cex = 1, box.lwd = 2, arrow.length = 0.25, rotate.labels = TRUE,

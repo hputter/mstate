@@ -14,12 +14,12 @@ fit of the multi-state model, must contain a 'strata()' term.}
 subject in the data, with K the number of transitions possible in the model.
 The following named columns must be present:
 \describe{
-  \item{\code{id}:}{Unique identifier of the subject this row relates to, must be numeric or character;}
-  \item{\code{trans}:}{Transition number in the \code{'transMat'} \code{trans} 
-  this row relates to;}
-  \item{\code{"variables"}:}{The subject-specific covariates (appearing in the \code{coxph} formula),
-  ordered according to transition number in \code{trans}.}
-} Note that newdata must contain a column containing the variable which was 
+\item{\code{id}:}{Unique identifier of the subject this row relates to, must be numeric or character;}
+\item{\code{trans}:}{Transition number in the \code{'transMat'} \code{trans}
+this row relates to;}
+\item{\code{"variables"}:}{The subject-specific covariates (appearing in the \code{coxph} formula),
+ordered according to transition number in \code{trans}.}
+} Note that newdata must contain a column containing the variable which was
 used to determine the stratum of a transition in \code{object} (usually this is 'trans').}
 
 \item{trans}{Transition matrix describing the states and transitions in the
@@ -28,15 +28,15 @@ detailed information}
 }
 \value{
 An object of class \code{"msfit.subjects"}, which is a list containing
-\item{intensities}{A 4-dimensional \code{array} containing the estimated cumulative 
-intensity increments at \code{times}. The first and second dimensions pertain 
-to the to/from states of the transitions, the third to the \code{times} and 
-the fourth to the unique subject \code{ids}.} 
+\item{intensities}{A 4-dimensional \code{array} containing the estimated cumulative
+intensity increments at \code{times}. The first and second dimensions pertain
+to the to/from states of the transitions, the third to the \code{times} and
+the fourth to the unique subject \code{ids}.}
 \item{times}{The unique times at which the intensity increments were determined.}
-\item{ids}{The unique id's used to represent the individual subjects, taken 
-from the 'id' column in \code{newdata}.} 
+\item{ids}{The unique id's used to represent the individual subjects, taken
+from the 'id' column in \code{newdata}.}
 \item{trans}{The transition matrix used.}
-Looking for an 'msfit' object for a single subject? See 
+Looking for an 'msfit' object for a single subject? See
 \code{\link{msfit_subjects_to_msfit}}.
 }
 \description{
@@ -44,17 +44,17 @@ Looking for an 'msfit' object for a single subject? See
 
 This function computes subject-specific or overall cumulative transition
 hazards for each of the possible transitions in the multi-state model.
-Contrary to \code{\link{msfit}}, this function allows to 
+Contrary to \code{\link{msfit}}, this function allows to
 calculate hazards for multiple subjects at once, but does not allow
 to calculate (co)variances (yet).
 }
 \details{
 The data frame needs to have one row for each transition in the multi-state
 model, per subject: (n_subjects x n_transitions) rows in total.
-Contrary to \code{\link{msfit}}, it is not necessary to 
+Contrary to \code{\link{msfit}}, it is not necessary to
 manually specify the \code{strata} variable,
-as long as the strata can be determined from the data using the formula 
-used in \code{object}. For details refer to de Wreede, Fiocco & Putter (2010). 
+as long as the strata can be determined from the data using the formula
+used in \code{object}. For details refer to de Wreede, Fiocco & Putter (2010).
 So far,
 the results have been checked only for the \code{"breslow"} method of
 dealing with ties in \code{\link[survival:coxph]{coxph}}, so this is
