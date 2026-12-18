@@ -2,6 +2,9 @@
 
 #' Box-and-arrow diagram of a multi-state model with observed counts
 #'
+#' @description
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Draws one box per state and one arrow per possible transition of the
 #' multi-state model underlying \code{ms_data}. Arrows are labelled with the
 #' number of observed transitions; possible transitions that were never
@@ -10,6 +13,7 @@
 #' event from that state bottom right. Optionally, the situation at a given
 #' time point \code{atTime} is shown instead of that at the end of follow-up.
 #'
+#' @details
 #' The plot uses a fixed coordinate system from 0 to 100 in both directions;
 #' box positions are given in these coordinates. Each box is specified by
 #' \code{xleft} and \code{ytop}, plus either \code{xright} and

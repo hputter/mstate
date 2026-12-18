@@ -1,5 +1,8 @@
 #' Plot method for an msfit.subjects object
 #' 
+#' @description
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' 
 #' Plot method for an object of class \code{"msfit.subjects"}. It plots the estimated
 #' cumulative transition intensities in the multi-state model for a single subject.
 #' Wrapper for \code{\link{plot.msfit}}.

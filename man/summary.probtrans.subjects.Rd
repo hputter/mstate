@@ -36,6 +36,8 @@ transition probabilities at the specified (or all) time points. The
 \code{print} method of a \code{summary.probtrans} doesn't return a value.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
 Summary method for an object of class 'probtrans.subjects'. It prints a selection of
 the estimated transition probabilities. Wrapper for 
 \code{\link{summary.probtrans}}.

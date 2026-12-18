@@ -2,6 +2,8 @@
 #' Plot an object of class \code{"probtrans.subjects"}
 #' 
 #' @description
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' 
 #' Plots the transition probabilities for a specific subject. Wrapper for 
 #' \code{\link[mstate:plot.probtrans]{plot.probtrans}}
 #' 

@@ -7,6 +7,7 @@
 #'   quantile rpois weighted.mean approx qnorm
 #' @importFrom utils flush.console head tail
 #' @importFrom lattice xyplot
+#' @importFrom lifecycle deprecated
 #' 
 #' @useDynLib mstate, .registration=TRUE
 NULL

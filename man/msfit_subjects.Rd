@@ -40,6 +40,8 @@ Looking for an 'msfit' object for a single subject? See
 \code{\link{msfit_subjects_to_msfit}}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
 This function computes subject-specific or overall cumulative transition
 hazards for each of the possible transitions in the multi-state model.
 Contrary to \code{\link{msfit}}, this function allows to 

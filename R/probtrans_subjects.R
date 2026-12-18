@@ -1,8 +1,12 @@
 #' Compute subject-specific transition probabilities
 #' 
+#' @description
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#' 
 #' This function computes subject-specific transition probabilities
 #' in multi-state models.
 #' 
+#' @details
 #' For details refer to de Wreede, Fiocco & Putter (2010).
 #' 
 #' @param object \link[=msfit_subjects]{msfit.subjects} object containing estimated cumulative hazards

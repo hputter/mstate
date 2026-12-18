@@ -30,6 +30,8 @@ Plot and summary methods have been defined for
 \code{"probtrans(.subjects)"} objects.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
 This function computes subject-specific transition probabilities
 in multi-state models.
 }

@@ -84,6 +84,7 @@ importFrom(graphics,
   title
 )
 importFrom(lattice,xyplot)
+importFrom(lifecycle,deprecated)
 importFrom(rlang,.data)
 importFrom(stats,
   aggregate,

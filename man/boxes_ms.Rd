@@ -92,6 +92,8 @@ If \code{return_df = TRUE}, invisibly a list with data frames
 (invisibly). Called for its side effect of drawing a plot.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
 Draws one box per state and one arrow per possible transition of the
 multi-state model underlying \code{ms_data}. Arrows are labelled with the
 number of observed transitions; possible transitions that were never
