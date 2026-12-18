@@ -1,6 +1,6 @@
 Package: mstate
-Version: 0.3.3
-Date: 2024-07-03
+Version: 0.4.1
+Date: 2026-12-21
 Title: Data Preparation, Estimation and Prediction in Multi-State
         Models
 Authors@R: c(
@@ -27,7 +27,8 @@ Authors@R: c(
   person(
     given = "Edouard F.",
     family = "Bonneville",
-    role = c("aut", "cre")
+    role = c("aut", "cre"),
+    email = "edouard.bonneville@ibe.med.uni-muenchen.de"
   ),
   person(
     given = "Damjan",

@@ -351,7 +351,8 @@
     nci <- nrow(ci)
     ### Follow Dabrowska in first sampling from the sum of the cumulative hazards
     k <- NA
-    tsample <- Hazsample(data.frame(time=ci$time, Haz=ci$Hazsum))
+    ### If no time points remain after tcond, no transition can occur any more (issue #43)
+    tsample <- if (nci==0) Inf else Hazsample(data.frame(time=ci$time, Haz=ci$Hazsum))
     ### If follow-up time is less than tsample, no transition is made
     if (fut < tsample) crt <- fut
     else { # else decide between transitions
