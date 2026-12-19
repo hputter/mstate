@@ -101,6 +101,22 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
     stop("'ms_data' must be an object of class \"msdata\"")
   tmat <- attr(ms_data, "trans")
   K <- nrow(tmat)
+  if (!id %in% colnames(ms_data))
+    stop("column '", id, "' not found in 'ms_data'")
+  if (length(atTime) != 1 || !(is.na(atTime) || is.numeric(atTime)))
+    stop("'atTime' must be one number, or NA for the end of follow-up")
+  if (!is.na(atTime) && atTime < min(ms_data$Tstart))
+    stop("'atTime' is before the start of follow-up (", min(ms_data$Tstart), ")")
+  for (arg in c("cex", "box.lwd", "arrow.length")) {
+    v <- get(arg)
+    if (!is.numeric(v) || length(v) != 1 || !is.finite(v) || v <= 0)
+      stop("'", arg, "' must be one positive number")
+  }
+  for (arg in c("share", "show.unused", "rotate.labels")) {
+    v <- get(arg)
+    if (!is.logical(v) || length(v) != 1 || is.na(v))
+      stop("'", arg, "' must be TRUE or FALSE")
+  }
   if (!is.null(names) && length(names) != K)
     stop("'names' must have one element per state (", K, ")")
   if (!is.null(rows) && (length(rows) != K || !all(rows %in% 1:3)))
