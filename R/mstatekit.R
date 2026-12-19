@@ -1,23 +1,11 @@
-# Functions adapted from the mstatekit toolkit and related user contributions.
+# Box-and-arrow diagrams of multi-state models: msboxes() and boxes_layout().
+#
+# msboxes() counts the transitions (msboxes_counts), finds a layout
+# (msboxes_layout, or one given by the user), sizes the text and boxes, draws
+# the boxes and the arrows (msboxes_arrows), and places the counts on the
+# arrows (msboxes_labels). The exported functions come first, then the
+# drawing helpers, then counting, layout, arrows and labels.
 
-# Draw a line with a filled triangular head at (x1, y1); length is the
-# length of the head in cm, independent of the aspect ratio of the plot.
-#' @importFrom graphics grconvertX grconvertY polygon segments
-#' @noRd
-draw_arrow <- function(x0, y0, x1, y1, length, lwd = 1, head.lwd = 1, lty = 1,
-                       col = "black")
-{
-  segments(x0, y0, x1, y1, lwd = lwd, lty = lty, col = col)
-  xi <- grconvertX(c(x0, x1), "user", "inches")
-  yi <- grconvertY(c(y0, y1), "user", "inches")
-  angle <- atan2(yi[2] - yi[1], xi[2] - xi[1])
-  len <- length / 2.54
-  hx <- xi[2] - len * cos(angle + c(-1, 1) * pi / 10)
-  hy <- yi[2] - len * sin(angle + c(-1, 1) * pi / 10)
-  polygon(grconvertX(c(xi[2], hx), "inches", "user"),
-          grconvertY(c(yi[2], hy), "inches", "user"),
-          col = col, border = col, lwd = head.lwd)
-}
 
 
 #' Box-and-arrow diagram of a multi-state model
@@ -97,6 +85,7 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
                     cex = 1, box.lwd = 2, arrow.length = 0.25, rotate.labels = TRUE,
                     id = "id", start = NULL, box.col = "black")
 {
+  # check the input
   if (!inherits(ms_data, "msdata"))
     stop("'ms_data' must be an object of class \"msdata\"")
   tmat <- attr(ms_data, "trans")
@@ -124,6 +113,8 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
   if (!length(box.col) %in% c(1, K))
     stop("'box.col' must have one element, or one per state (", K, ")")
   box.col <- rep_len(box.col, K)
+
+  # counts and layout
   counts <- msboxes_counts(ms_data, atTime, id, start)
   # a layout from boxes_layout() is drawn at exactly the given sizes
   fixed <- isTRUE(attr(layout, "fixed"))
@@ -137,78 +128,30 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
   trans <- counts$trans
   if (!show.unused) trans <- trans[trans$n > 0, ]
 
+  # draw: window and title, text and box sizes, boxes, arrows, counts
   op <- par(c("mar", "cex"))
   on.exit(par(op))
   par(mar = c(0.5, 0.5, 2, 0.5))
   plot.new()
-  # spread the columns when the layout is narrower than the plotting region
-  boxes <- layout
-  W <- diff(range(boxes$x)) + max(boxes$w)
-  H <- diff(range(boxes$y)) + max(boxes$h)
-  pin <- par("pin")
-  if (!fixed && W / H < pin[1] / pin[2] && diff(range(boxes$x)) > 0) {
-    stretch <- min(2, (pin[1] / pin[2] * H - max(boxes$w)) / diff(range(boxes$x)))
-    if (stretch > 1) boxes$x <- boxes$x * stretch
-  }
-  pad <- if (fixed) 0.02 * max(W, H) else 0.4
-  plot.window(xlim = range(boxes$x - boxes$w / 2, boxes$x + boxes$w / 2) + c(-pad, pad),
-              ylim = range(boxes$y - boxes$h / 2, boxes$y + boxes$h / 2) + c(-pad, pad),
-              asp = 1)
-  if (is.null(title))
-    title <- if (counts$endfu) "status at end of follow-up" else paste("status at time", atTime)
-  cex.main <- par("cex.main")
-  tw <- strwidth(title, units = "inches", cex = cex.main, font = par("font.main"))
-  if (tw > 0.95 * par("fin")[1]) cex.main <- cex.main * 0.95 * par("fin")[1] / tw
-  graphics::title(main = title, cex.main = cex.main)
-
-  # boxes sized to their text: name on the first line, counts on the second.
-  # Text is drawn at 'cex' unless the boxes would then exceed the space the
-  # layout reserved for them, in which case everything shrinks together.
-  st <- counts$states
-  needw <- max(strwidth(boxes$name, cex = cex),
-               strwidth(st$nstart, cex = cex) + strwidth(st$noevent, cex = cex) +
-                 strwidth("        ", cex = cex)) + strwidth("    ", cex = cex)
-  lineh <- strheight("Xg", cex = cex) * 1.6
-  needh <- 2.6 * lineh
-  shrink <- min(1, min(boxes$w) / needw, min(boxes$h) / needh)
-  cex <- cex * shrink
-  lineh <- lineh * shrink
+  boxes <- msboxes_window(layout, fixed)
+  msboxes_title(title, counts$endfu, atTime)
+  txt <- msboxes_text(boxes, counts$states, cex)
   if (fixed) {
     # boxes keep their size; spacing of two-way arrows follows the text size
-    arrows <- msboxes_arrows(boxes, trans, offset = 0.5 * lineh, gap = 0.25 * lineh)
+    arrows <- msboxes_arrows(boxes, trans, offset = 0.5 * txt$lineh, gap = 0.25 * txt$lineh)
   } else {
-    boxes$w <- needw * shrink
-    boxes$h <- needh * shrink
+    boxes$w <- txt$w
+    boxes$h <- txt$h
     arrows <- msboxes_arrows(boxes, trans)
   }
-
-  inset <- strwidth("  ", cex = cex)
-  for (i in seq_len(K)) {
-    b <- boxes[i, ]
-    rect(b$x - b$w / 2, b$y - b$h / 2, b$x + b$w / 2, b$y + b$h / 2, lwd = box.lwd,
-         border = box.col[i])
-    text(b$x, b$y + b$h / 2 - 0.3 * lineh, b$name, adj = c(0.5, 1), cex = cex, font = 2)
-    text(b$x - b$w / 2 + inset, b$y - b$h / 2 + 0.3 * lineh, st$nstart[i],
-         adj = c(0, 0), cex = cex)
-    text(b$x + b$w / 2 - inset, b$y - b$h / 2 + 0.3 * lineh, st$noevent[i],
-         adj = c(1, 0), cex = cex)
-  }
+  msboxes_draw_boxes(boxes, counts$states, txt, box.lwd, box.col)
   for (r in seq_len(nrow(arrows))) {
     a <- arrows[r, ]
     draw_arrow(a$x0, a$y0, a$x1, a$y1, length = arrow.length, lwd = 1.3, lty = a$lty)
   }
-  labels <- msboxes_labels(arrows, boxes, cex, rotate = rotate.labels)
-  for (r in which(!is.na(labels$text))) {
-    l <- labels[r, ]
-    # white background rotated with the label, so it only interrupts its own arrow
-    hw <- l$w / 2
-    hh <- l$h / 2.4
-    cx <- c(-hw, hw, hw, -hw)
-    cy <- c(-hh, -hh, hh, hh)
-    polygon(l$x + cx * cos(l$angle) - cy * sin(l$angle),
-            l$y + cx * sin(l$angle) + cy * cos(l$angle), col = "white", border = NA)
-    text(l$x, l$y, l$text, cex = cex, srt = l$angle * 180 / pi)
-  }
+  labels <- msboxes_labels(arrows, boxes, txt$cex, rotate = rotate.labels)
+  msboxes_draw_labels(labels, txt$cex)
+
   if (fixed) attr(layout, "fixed") <- TRUE
   invisible(list(counts = counts, layout = layout, boxes = boxes,
                  arrows = arrows, labels = labels))
@@ -291,6 +234,107 @@ msboxes_check_layout <- function(layout, states)
   rownames(layout) <- NULL
   layout
 }
+
+## ---- drawing helpers for msboxes() ----
+
+# Set up the plot window around the boxes (aspect ratio 1). An automatic
+# layout that is narrower than the plot is spread out horizontally (at most
+# twice as wide); a layout from boxes_layout() is drawn as given.
+msboxes_window <- function(boxes, fixed)
+{
+  W <- diff(range(boxes$x)) + max(boxes$w)
+  H <- diff(range(boxes$y)) + max(boxes$h)
+  pin <- par("pin")
+  if (!fixed && W / H < pin[1] / pin[2] && diff(range(boxes$x)) > 0) {
+    stretch <- min(2, (pin[1] / pin[2] * H - max(boxes$w)) / diff(range(boxes$x)))
+    if (stretch > 1) boxes$x <- boxes$x * stretch
+  }
+  pad <- if (fixed) 0.02 * max(W, H) else 0.4
+  plot.window(xlim = range(boxes$x - boxes$w / 2, boxes$x + boxes$w / 2) + c(-pad, pad),
+              ylim = range(boxes$y - boxes$h / 2, boxes$y + boxes$h / 2) + c(-pad, pad),
+              asp = 1)
+  boxes
+}
+
+# Title, made smaller if it is wider than the figure.
+msboxes_title <- function(title, endfu, atTime)
+{
+  if (is.null(title))
+    title <- if (endfu) "status at end of follow-up" else paste("status at time", atTime)
+  cex.main <- par("cex.main")
+  tw <- strwidth(title, units = "inches", cex = cex.main, font = par("font.main"))
+  if (tw > 0.95 * par("fin")[1]) cex.main <- cex.main * 0.95 * par("fin")[1] / tw
+  graphics::title(main = title, cex.main = cex.main)
+}
+
+# Text size and the box size the text needs: the name on the first line, the
+# two counts on the second. If the boxes in the layout are smaller than that,
+# all text shrinks by the same factor. Returns the text size (cex), the line
+# height (lineh) and the box width and height for that text (w, h).
+msboxes_text <- function(boxes, states, cex)
+{
+  needw <- max(strwidth(boxes$name, cex = cex),
+               strwidth(states$nstart, cex = cex) + strwidth(states$noevent, cex = cex) +
+                 strwidth("        ", cex = cex)) + strwidth("    ", cex = cex)
+  lineh <- strheight("Xg", cex = cex) * 1.6
+  needh <- 2.6 * lineh
+  shrink <- min(1, min(boxes$w) / needw, min(boxes$h) / needh)
+  list(cex = cex * shrink, lineh = lineh * shrink, w = needw * shrink, h = needh * shrink)
+}
+
+# Boxes with the state name on top, the number starting there bottom left
+# and the number with no further event bottom right.
+msboxes_draw_boxes <- function(boxes, states, txt, box.lwd, box.col)
+{
+  inset <- strwidth("  ", cex = txt$cex)
+  for (i in seq_len(nrow(boxes))) {
+    b <- boxes[i, ]
+    top <- b$y + b$h / 2
+    bottom <- b$y - b$h / 2 + 0.3 * txt$lineh
+    rect(b$x - b$w / 2, b$y - b$h / 2, b$x + b$w / 2, top, lwd = box.lwd,
+         border = box.col[i])
+    text(b$x, top - 0.3 * txt$lineh, b$name, adj = c(0.5, 1), cex = txt$cex, font = 2)
+    text(b$x - b$w / 2 + inset, bottom, states$nstart[i], adj = c(0, 0), cex = txt$cex)
+    text(b$x + b$w / 2 - inset, bottom, states$noevent[i], adj = c(1, 0), cex = txt$cex)
+  }
+}
+
+# Counts on the arrows, each on a white background turned with the label,
+# so that it only interrupts its own arrow.
+msboxes_draw_labels <- function(labels, cex)
+{
+  for (r in which(!is.na(labels$text))) {
+    l <- labels[r, ]
+    hw <- l$w / 2
+    hh <- l$h / 2.4
+    cx <- c(-hw, hw, hw, -hw)
+    cy <- c(-hh, -hh, hh, hh)
+    polygon(l$x + cx * cos(l$angle) - cy * sin(l$angle),
+            l$y + cx * sin(l$angle) + cy * cos(l$angle), col = "white", border = NA)
+    text(l$x, l$y, l$text, cex = cex, srt = l$angle * 180 / pi)
+  }
+}
+
+# Draw a line with a filled triangular head at (x1, y1); length is the
+# length of the head in cm, independent of the aspect ratio of the plot.
+#' @importFrom graphics grconvertX grconvertY polygon segments
+#' @noRd
+draw_arrow <- function(x0, y0, x1, y1, length, lwd = 1, head.lwd = 1, lty = 1,
+                       col = "black")
+{
+  segments(x0, y0, x1, y1, lwd = lwd, lty = lty, col = col)
+  xi <- grconvertX(c(x0, x1), "user", "inches")
+  yi <- grconvertY(c(y0, y1), "user", "inches")
+  angle <- atan2(yi[2] - yi[1], xi[2] - xi[1])
+  len <- length / 2.54
+  hx <- xi[2] - len * cos(angle + c(-1, 1) * pi / 10)
+  hy <- yi[2] - len * sin(angle + c(-1, 1) * pi / 10)
+  polygon(grconvertX(c(xi[2], hx), "inches", "user"),
+          grconvertY(c(yi[2], hy), "inches", "user"),
+          col = col, border = col, lwd = head.lwd)
+}
+
+## ---- counting, layout, arrows and labels ----
 
 # Numbers shown by msboxes(): per state the number starting there and the
 # number with no further event, per transition the number observed, all
