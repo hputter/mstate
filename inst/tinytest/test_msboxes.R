@@ -123,6 +123,61 @@ op <- par(c("mar", "cex"))
 msboxes(ms3, cex = 2)
 expect_equal(par(c("mar", "cex")), op)
 
+## ---- boxes placed by hand with boxes_layout() ----
+bl <- boxes_layout(x = c(20, 80, 80), y = c(50, 80, 20), w = 30, h = 20)
+expect_equal(bl$state, 1:3)
+expect_equal(bl$x, c(20, 80, 80))
+expect_equal(bl$y, c(50, 80, 20))
+expect_true(all(bl$w == 30) && all(bl$h == 20))
+expect_true(isTRUE(attr(bl, "fixed")))
+expect_equal(boxes_layout(x = c(20, 80, 80), y = c(50, 80, 20), w = rep(30, 3), h = rep(20, 3)), bl)
+# drawn at exactly the given positions and sizes, same counts as boxes_ms()
+rb <- msboxes(ms3, layout = bl)
+expect_equal(rb$boxes[, c("x", "y", "w", "h")], data.frame(x = c(20, 80, 80), y = c(50, 80, 20),
+                                                           w = 30, h = 20))
+oldb <- boxes_ms(ms3, xleft = c(5, 65, 65), ytop = c(60, 90, 30), box.width = 30,
+                 box.height = 20, return_df = TRUE)
+expect_equal(rb$arrows$n, oldb$arrows$text)
+expect_equal(rb$counts$states$noevent, oldb$boxes$noevent)
+expect_equal(rb$counts$states$nstart, oldb$boxes$nstart)
+expect_false(through(rb))
+expect_true(isTRUE(attr(rb$layout, "fixed")))
+expect_equal(msboxes(ms3, layout = rb$layout)$boxes, rb$boxes) # same plot when passed back
+# matched to the states by name, whatever the order
+bn <- boxes_layout(x = c(RelDeath = 80, PR = 80, Tx = 20), y = c(20, 80, 50), w = 30, h = 20)
+expect_equal(msboxes(ms3, layout = bn)$boxes[, c("x", "y", "w", "h")],
+             rb$boxes[, c("x", "y", "w", "h")])
+# two-way arrows stay side by side with large boxes
+blt <- boxes_layout(x = c(10, 90, 50), y = c(80, 80, 10), w = 20, h = 15)
+art <- msboxes(etm2msdata(et, tra = tm), layout = blt)$arrows
+hi2 <- art[art$from == 1 & art$to == 2, ]
+ih2 <- art[art$from == 2 & art$to == 1, ]
+expect_true(abs(hi2$y0 - ih2$y1) > 0.5)
+# invalid input
+expect_error(boxes_layout(), "missing")
+expect_error(boxes_layout(x = 1:3, y = 1:2, w = 1, h = 1), "'y'")
+expect_error(boxes_layout(x = 1:3, y = 1:3, w = 1:2, h = 1), "'w'")
+expect_error(boxes_layout(x = c("a", "b"), y = 1:2, w = 1, h = 1), "'x'")
+expect_error(boxes_layout(x = c(1, NA, 3), y = 1:3, w = 1, h = 1), "finite")
+expect_error(boxes_layout(x = 1:3, y = 1:3, w = 1, h = -1), "positive")
+expect_error(msboxes(ms3, layout = boxes_layout(x = c(A = 1, B = 2, C = 3), y = 1:3, w = 1, h = 1)),
+             "each state exactly once")
+
+## ---- a plain layout without a 'state' column ----
+plain <- data.frame(x = c(20, 80, 80), y = c(50, 80, 20), w = 30, h = 20)
+expect_silent(rp <- msboxes(ms3, layout = plain))
+expect_equal(rp$layout$state, 1:3)
+
+## ---- start and box.col ----
+expect_equal(msboxes(ms3, start = "Tx")$counts$states$nstart, c(length(unique(ms3$id)), 0, 0))
+expect_equal(msboxes(ms3, start = 2)$counts$states$nstart, c(0, length(unique(ms3$id)), 0))
+expect_equal(msboxes(ms3, start = "Tx")$counts$states$nstart,
+             boxes_ms(ms3, start = "Tx", xleft = c(5, 65, 65), ytop = c(60, 90, 30),
+                      box.width = 30, box.height = 20, return_df = TRUE)$boxes$nstart)
+expect_silent(msboxes(ms3, box.col = c("black", "red", "blue")))
+expect_error(msboxes(ms3, start = "nope"), "one state")
+expect_error(msboxes(ms3, box.col = c("red", "blue")), "box.col")
+
 ## ---- invalid input ----
 expect_error(msboxes(as.data.frame(ms3)), "msdata")
 expect_error(msboxes(ms3, names = c("A", "B")), "one element per state")

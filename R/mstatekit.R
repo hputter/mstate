@@ -277,105 +277,82 @@ draw_arrow <- function(x0, y0, x1, y1, length, lwd = 1, head.lwd = 1, lty = 1,
 }
 
 
-#' Automatic box-and-arrow diagram of a multi-state model with observed counts
+#' Box-and-arrow diagram of a multi-state model
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
-#' The layout search and the arguments may still change.
 #'
-#' Draws one box per state and one arrow per possible transition of the
-#' multi-state model underlying \code{ms_data}, placing the boxes
-#' automatically. Arrows are labelled with the number of observed
-#' transitions; possible transitions that were never observed are drawn
-#' dotted. In each box, the number of subjects starting in that state is shown
-#' bottom left, and the number of subjects with no further event from that
-#' state bottom right. Optionally, the situation at a given time point
-#' \code{atTime} is shown instead of that at the end of follow-up.
+#' Draws one box per state and one arrow per possible transition, with the
+#' observed numbers. The boxes are placed automatically, or by hand with
+#' \code{\link{boxes_layout}}. The layout search and the arguments may still
+#' change.
 #'
 #' @details
-#' States are placed from left to right in the order of the state names of
-#' the transition matrix (or of \code{order}); absorbing states are stacked in
-#' the last column. With \code{share = TRUE}, consecutive states without a
-#' transition between them share a column. The vertical positions are chosen
-#' by a search that avoids arrows running through boxes they do not connect,
-#' arrows leaving a box at almost the same angle, and crossing arrows. Boxes
-#' are sized to their text; arrows between two states in both directions are
-#' drawn side by side, at any angle. Each count is placed on its own arrow,
-#' at the position where it is clear of other arrows, labels and boxes, and
-#' (by default) rotated to follow the arrow, so that it is clear which
-#' transition it belongs to where arrows cross.
-#' 
-#' For full control, use the \code{layout} element of the result: change the
-#' \code{x} or \code{y} coordinates of the states and pass it back through
-#' the \code{layout} argument. See \code{\link{boxes_ms}} to give the box
-#' coordinates directly.
-#' 
-#' @param ms_data An object of class \code{"msdata"}, such as output by
-#' \code{\link{msprep}}, with a \code{"trans"} attribute
-#' @param atTime Time point at which to show the situation; default \code{NA}
-#' shows the situation at the end of follow-up
-#' @param order Order of the states from left to right, as state numbers or
-#' names; default is the order of the transition matrix. Absorbing states are
-#' always placed in the last column, in the order given here
-#' @param rows Optional vector with one element per state, fixing the vertical
-#' position of each state instead of searching for it: 1 = top, 2 = middle,
-#' 3 = bottom
-#' @param layout Optional data frame with columns \code{x}, \code{y}, \code{w}
-#' and \code{h} (one row per state), as returned in the \code{layout} element
-#' of the result; overrides \code{order}, \code{rows} and \code{share}
-#' @param share Logical; if \code{TRUE} (default), consecutive states without
-#' a transition between them may share a column
-#' @param names Character vector with the names to show in the boxes; by
-#' default the state names of the transition matrix
-#' @param title Plot title; by default a title describing the time point. A
-#' title wider than the plot is made smaller to fit
-#' @param show.unused Logical; if \code{FALSE}, transitions that were never
-#' observed are not drawn
-#' @param cex Character expansion for all text in the plot; text is made
-#' smaller if needed to fit the boxes in the layout
+#' Each arrow shows the number of observed transitions; transitions never
+#' observed are dotted. Each box shows the number of subjects starting in the
+#' state (bottom left) and the number with no further event (bottom right), at
+#' the end of follow-up or at \code{atTime}.
+#'
+#' Automatic layout: states go from left to right in the order of the
+#' transition matrix (or \code{order}), absorbing states in the last column.
+#' The heights are chosen to avoid arrows through boxes and crossing arrows.
+#' Each count is placed where it is clear of other arrows.
+#'
+#' To adjust a layout, edit the \code{layout} element of the result and pass
+#' it back. A layout from \code{\link{boxes_layout}} is drawn at exactly the
+#' given positions and sizes.
+#'
+#' @param ms_data An \code{"msdata"} object, as made by \code{\link{msprep}}
+#' @param atTime Time point to show; \code{NA} (default) is the end of
+#' follow-up
+#' @param order Left-to-right order of the states (numbers or names)
+#' @param rows Vertical position per state (1 = top, 2 = middle, 3 = bottom),
+#' instead of the search
+#' @param layout A layout from \code{\link{boxes_layout}}, or a data frame
+#' with columns \code{x}, \code{y}, \code{w}, \code{h} (and optionally
+#' \code{state}) such as the \code{layout} element of the result. Overrides
+#' \code{order}, \code{rows} and \code{share}
+#' @param share If \code{TRUE}, consecutive states without a transition
+#' between them may share a column
+#' @param names Names shown in the boxes
+#' @param title Plot title; by default it describes the time point
+#' @param show.unused If \code{FALSE}, transitions never observed are not drawn
+#' @param cex Text size; text shrinks if needed to fit the boxes
 #' @param box.lwd Line width of the boxes
 #' @param arrow.length Length of the arrow heads, in cm
-#' @param rotate.labels Logical; if \code{TRUE} (default), the counts are
-#' rotated to follow their arrow; if \code{FALSE}, they are horizontal
-#' @param id Column name identifying the subject id
-#' @return Invisibly, a list with elements \code{counts} (the numbers shown),
-#' \code{layout} (the layout, which can be modified and passed back through
-#' the \code{layout} argument), \code{boxes} (the boxes as drawn),
-#' \code{arrows} and \code{labels}. Called for its side effect of drawing a
-#' plot.
-#' @seealso \code{\link{boxes_ms}}, \code{\link{events}}
+#' @param rotate.labels If \code{TRUE}, counts follow the direction of their
+#' arrow
+#' @param id Name of the subject id column
+#' @param start Count all subjects as starting in this state (number or name)
+#' @param box.col Colour of the box borders (one, or one per state)
+#' @return Invisibly, a list with \code{counts}, \code{layout} (can be edited
+#' and passed back), \code{boxes}, \code{arrows} and \code{labels}.
+#' @seealso \code{\link{boxes_layout}}, \code{\link{events}}
 #' @keywords hplot
 #' @examples
-#' 
-#' # illness-death model
 #' tmat <- trans.illdeath(names=c("Tx","PR","RelDeath"))
 #' data(ebmt3)
 #' msbmt <- msprep(time=c(NA,"prtime","rfstime"), status=c(NA,"prstat","rfsstat"),
 #'                 data=ebmt3, trans=tmat)
 #' msboxes(msbmt)
-#' # situation after one year (time in days)
-#' msboxes(msbmt, atTime=365)
-#' 
-#' # model with six states
-#' data(ebmt4)
-#' tmat <- transMat(x=list(c(2, 3, 5, 6), c(4, 5, 6), c(4, 5, 6), c(5, 6), c(), c()),
-#'                  names=c("Tx", "Rec", "AE", "Rec+AE", "Rel", "Death"))
-#' msebmt <- msprep(data=ebmt4, trans=tmat,
-#'                  time=c(NA, "rec", "ae", "recae", "rel", "srv"),
-#'                  status=c(NA, "rec.s", "ae.s", "recae.s", "rel.s", "srv.s"))
-#' res <- msboxes(msebmt)
-#' # put Death above Rel and redraw
+#' msboxes(msbmt, atTime=365)    # after one year (time in days)
+#'
+#' # adjust the automatic layout: put PR at the bottom
+#' res <- msboxes(msbmt)
 #' lay <- res$layout
-#' lay$y[lay$name %in% c("Rel", "Death")] <- lay$y[lay$name %in% c("Death", "Rel")]
-#' msboxes(msebmt, layout=lay)
-#' 
+#' lay$y[lay$name == "PR"] <- -lay$y[lay$name == "PR"]
+#' msboxes(msbmt, layout=lay)
+#'
+#' # boxes placed by hand
+#' msboxes(msbmt, layout=boxes_layout(x=c(20, 80, 80), y=c(50, 80, 20), w=30, h=20))
+#'
 #' @importFrom graphics par plot.new plot.window polygon rect segments strheight strwidth text title
 #' @export
 #' @md
 msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NULL,
                     share = TRUE, names = NULL, title = NULL, show.unused = TRUE,
                     cex = 1, box.lwd = 2, arrow.length = 0.25, rotate.labels = TRUE,
-                    id = "id")
+                    id = "id", start = NULL, box.col = "black")
 {
   if (!inherits(ms_data, "msdata"))
     stop("'ms_data' must be an object of class \"msdata\"")
@@ -385,11 +362,16 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
     stop("'names' must have one element per state (", K, ")")
   if (!is.null(rows) && (length(rows) != K || !all(rows %in% 1:3)))
     stop("'rows' must have one element per state (", K, "), each 1, 2 or 3")
-  counts <- msboxes_counts(ms_data, atTime, id)
+  if (!length(box.col) %in% c(1, K))
+    stop("'box.col' must have one element, or one per state (", K, ")")
+  box.col <- rep_len(box.col, K)
+  counts <- msboxes_counts(ms_data, atTime, id, start)
+  # a layout from boxes_layout() is drawn at exactly the given sizes
+  fixed <- isTRUE(attr(layout, "fixed"))
   if (is.null(layout)) {
     layout <- msboxes_layout(tmat, order, rows, share = share)
-  } else if (nrow(layout) != K || !all(c("x", "y", "w", "h") %in% colnames(layout))) {
-    stop("'layout' must have one row per state (", K, ") and columns x, y, w and h")
+  } else {
+    layout <- msboxes_check_layout(layout, rownames(tmat))
   }
   if (is.null(layout$name)) layout$name <- counts$states$name
   if (!is.null(names)) layout$name <- names
@@ -405,11 +387,11 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
   W <- diff(range(boxes$x)) + max(boxes$w)
   H <- diff(range(boxes$y)) + max(boxes$h)
   pin <- par("pin")
-  if (W / H < pin[1] / pin[2] && diff(range(boxes$x)) > 0) {
+  if (!fixed && W / H < pin[1] / pin[2] && diff(range(boxes$x)) > 0) {
     stretch <- min(2, (pin[1] / pin[2] * H - max(boxes$w)) / diff(range(boxes$x)))
     if (stretch > 1) boxes$x <- boxes$x * stretch
   }
-  pad <- 0.4
+  pad <- if (fixed) 0.02 * max(W, H) else 0.4
   plot.window(xlim = range(boxes$x - boxes$w / 2, boxes$x + boxes$w / 2) + c(-pad, pad),
               ylim = range(boxes$y - boxes$h / 2, boxes$y + boxes$h / 2) + c(-pad, pad),
               asp = 1)
@@ -432,14 +414,20 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
   shrink <- min(1, min(boxes$w) / needw, min(boxes$h) / needh)
   cex <- cex * shrink
   lineh <- lineh * shrink
-  boxes$w <- needw * shrink
-  boxes$h <- needh * shrink
-  arrows <- msboxes_arrows(boxes, trans)
+  if (fixed) {
+    # boxes keep their size; spacing of two-way arrows follows the text size
+    arrows <- msboxes_arrows(boxes, trans, offset = 0.5 * lineh, gap = 0.25 * lineh)
+  } else {
+    boxes$w <- needw * shrink
+    boxes$h <- needh * shrink
+    arrows <- msboxes_arrows(boxes, trans)
+  }
 
   inset <- strwidth("  ", cex = cex)
   for (i in seq_len(K)) {
     b <- boxes[i, ]
-    rect(b$x - b$w / 2, b$y - b$h / 2, b$x + b$w / 2, b$y + b$h / 2, lwd = box.lwd)
+    rect(b$x - b$w / 2, b$y - b$h / 2, b$x + b$w / 2, b$y + b$h / 2, lwd = box.lwd,
+         border = box.col[i])
     text(b$x, b$y + b$h / 2 - 0.3 * lineh, b$name, adj = c(0.5, 1), cex = cex, font = 2)
     text(b$x - b$w / 2 + inset, b$y - b$h / 2 + 0.3 * lineh, st$nstart[i],
          adj = c(0, 0), cex = cex)
@@ -462,14 +450,93 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
             l$y + cx * sin(l$angle) + cy * cos(l$angle), col = "white", border = NA)
     text(l$x, l$y, l$text, cex = cex, srt = l$angle * 180 / pi)
   }
+  if (fixed) attr(layout, "fixed") <- TRUE
   invisible(list(counts = counts, layout = layout, boxes = boxes,
                  arrows = arrows, labels = labels))
+}
+
+#' Boxes placed by hand, for msboxes()
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#'
+#' Makes a layout for \code{\link{msboxes}} from box positions given by hand.
+#' The boxes are drawn at exactly these positions and sizes.
+#'
+#' @details
+#' \code{x} and \code{y} are the box centres, \code{w} and \code{h} the box
+#' sizes. Any units can be used; y increases upwards. Boxes are matched to
+#' the states by name if \code{x} has names, otherwise in the order of the
+#' transition matrix.
+#'
+#' Based on the box diagram script by E. Koster.
+#'
+#' @param x,y Centre of each box (one value per state)
+#' @param w,h Width and height of the boxes (one value, or one per state)
+#' @return A data frame with columns \code{state}, \code{x}, \code{y},
+#' \code{w}, \code{h}, for the \code{layout} argument of \code{\link{msboxes}}.
+#' @seealso \code{\link{msboxes}}
+#' @keywords hplot
+#' @examples
+#' tmat <- trans.illdeath(names=c("Tx","PR","RelDeath"))
+#' data(ebmt3)
+#' msbmt <- msprep(time=c(NA,"prtime","rfstime"), status=c(NA,"prstat","rfsstat"),
+#'                 data=ebmt3, trans=tmat)
+#' # three 30 x 20 boxes on a 0-100 canvas
+#' lay <- boxes_layout(x=c(20, 80, 80), y=c(50, 80, 20), w=30, h=20)
+#' msboxes(msbmt, layout=lay)
+#' # the same, matched to the states by name
+#' lay <- boxes_layout(x=c(RelDeath=80, PR=80, Tx=20), y=c(20, 80, 50), w=30, h=20)
+#' msboxes(msbmt, layout=lay)
+#'
+#' @export
+#' @md
+boxes_layout <- function(x, y, w, h)
+{
+  K <- length(x)
+  num <- function(v, what, k) {
+    if (!is.numeric(v) || !length(v) %in% k)
+      stop("'", what, "' must be numeric, with ",
+           if (length(k) == 1) "one element per box (" else "one element or one per box (",
+           K, ")")
+    rep_len(unname(v), K)
+  }
+  nm <- names(x)
+  x <- num(x, "x", K)
+  y <- num(y, "y", K)
+  w <- num(w, "w", c(1, K))
+  h <- num(h, "h", c(1, K))
+  if (any(!is.finite(c(x, y, w, h)))) stop("box coordinates must be finite numbers")
+  if (any(w <= 0) || any(h <= 0)) stop("boxes must have a positive width and height")
+  lay <- data.frame(state = if (is.null(nm)) seq_len(K) else nm, x = x, y = y, w = w, h = h)
+  attr(lay, "fixed") <- TRUE
+  lay
+}
+
+# Check a layout passed to msboxes() and put its rows in the order of the
+# states. The optional column 'state' (numbers or names) says which row is
+# which state; without it, rows are taken in the order of the states.
+msboxes_check_layout <- function(layout, states)
+{
+  K <- length(states)
+  if (!is.data.frame(layout) || nrow(layout) != K ||
+      !all(c("x", "y", "w", "h") %in% colnames(layout)))
+    stop("'layout' must have one row per state (", K, ") and columns x, y, w and h")
+  layout <- as.data.frame(layout)
+  if (is.null(layout$state)) layout$state <- seq_len(K)
+  idx <- if (is.numeric(layout$state)) layout$state else match(as.character(layout$state), states)
+  if (anyNA(idx) || anyDuplicated(idx) || !setequal(idx, seq_len(K)))
+    stop("'state' in 'layout' must contain each state exactly once, as number or name")
+  layout <- layout[order(idx), , drop = FALSE]
+  layout$state <- seq_len(K)
+  rownames(layout) <- NULL
+  layout
 }
 
 # Numbers shown by msboxes(): per state the number starting there and the
 # number with no further event, per transition the number observed, all
 # optionally at time point atTime.
-msboxes_counts <- function(ms_data, atTime = NA, id = "id")
+msboxes_counts <- function(ms_data, atTime = NA, id = "id", start = NULL)
 {
   tmat <- attr(ms_data, "trans")
   K <- nrow(tmat)
@@ -482,9 +549,16 @@ msboxes_counts <- function(ms_data, atTime = NA, id = "id")
   freq <- events(ms_data)$Frequencies
   ord <- order(ms_data[[id]], ms_data$Tstart)
   first <- ms_data[ord, ][!duplicated(ms_data[[id]][ord]), ]
+  if (is.null(start)) {
+    nstart <- tabulate(first$from, nbins = K)
+  } else {
+    if (is.character(start)) start <- match(start, rownames(tmat))
+    if (length(start) != 1 || is.na(start) || !start %in% seq_len(K))
+      stop("'start' must be one state, as number or name")
+    nstart <- replace(integer(K), start, nrow(first))
+  }
   states <- data.frame(state = seq_len(K), name = rownames(freq),
-                       nstart = tabulate(first$from, nbins = K),
-                       noevent = as.vector(freq[, "no event"]))
+                       nstart = nstart, noevent = as.vector(freq[, "no event"]))
   ft <- which(!is.na(tmat), arr.ind = TRUE)
   ft <- ft[order(ft[, 1], ft[, 2]), , drop = FALSE]
   trans <- data.frame(from = ft[, 1], to = ft[, 2], trans = tmat[ft], n = freq[ft])
