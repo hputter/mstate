@@ -33,6 +33,8 @@
 #' it back. A layout from \code{\link{boxes_layout}} is drawn at exactly the
 #' given positions and sizes.
 #'
+#' The diagram is based on the box diagram script by Eva A. S. Koster.
+#'
 #' @param ms_data An \code{"msdata"} object, as made by \code{\link{msprep}}
 #' @param atTime Time point to show; \code{NA} (default) is the end of
 #' follow-up
@@ -171,7 +173,7 @@ msboxes <- function(ms_data, atTime = NA, order = NULL, rows = NULL, layout = NU
 #' the states by name if \code{x} has names, otherwise in the order of the
 #' transition matrix.
 #'
-#' Based on the box diagram script by E. Koster (\code{boxes()}).
+#' Based on the box diagram script by Eva A. S. Koster.
 #'
 #' @param x,y Centre of each box (one value per state)
 #' @param w,h Width and height of the boxes (one value, or one per state)

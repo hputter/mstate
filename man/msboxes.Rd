@@ -89,6 +89,8 @@ Each count is placed where it is clear of other arrows.
 To adjust a layout, edit the \code{layout} element of the result and pass
 it back. A layout from \code{\link{boxes_layout}} is drawn at exactly the
 given positions and sizes.
+
+The diagram is based on the box diagram script by Eva A. S. Koster.
 }
 \examples{
 tmat <- trans.illdeath(names=c("Tx","PR","RelDeath"))

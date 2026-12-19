@@ -27,7 +27,7 @@ sizes. Any units can be used; y increases upwards. Boxes are matched to
 the states by name if \code{x} has names, otherwise in the order of the
 transition matrix.
 
-Based on the box diagram script by E. Koster (\code{boxes()}).
+Based on the box diagram script by Eva A. S. Koster.
 }
 \examples{
 tmat <- trans.illdeath(names=c("Tx","PR","RelDeath"))
