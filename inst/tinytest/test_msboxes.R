@@ -23,12 +23,17 @@ expect_equal(res$counts$states$noevent, as.vector(freq[, "no event"]))
 expect_equal(res$arrows$n, c(freq["Tx", "PR"], freq["Tx", "RelDeath"], freq["PR", "RelDeath"]))
 expect_equal(res$labels$text, res$arrows$n)
 
-## ---- situation at a time point: same as boxes_ms() ----
+## ---- situation at a time point ----
 res365 <- msboxes(ms3, atTime = 365)
-old365 <- boxes_ms(ms3, atTime = 365, xleft = c(5, 65, 65), ytop = c(60, 90, 30),
-                   box.width = 30, box.height = 20, return_df = TRUE)
-expect_equal(res365$arrows$n, old365$arrows$text)
-expect_equal(res365$counts$states$noevent, old365$boxes$noevent)
+ms365 <- ms3[ms3$Tstart <= 365, ]
+ms365$status[ms365$Tstop > 365] <- 0
+ms365$Tstop[ms365$Tstop > 365] <- 365
+freq365 <- events(ms365)$Frequencies
+expect_equal(res365$arrows$n, c(freq365["Tx", "PR"], freq365["Tx", "RelDeath"],
+                                freq365["PR", "RelDeath"]))
+expect_equal(res365$arrows$n[1], sum(ms365$status[ms365$trans == 1]))
+expect_equal(res365$counts$states$noevent, as.vector(freq365[, "no event"]))
+expect_true(all(res365$arrows$n <= res$arrows$n))
 expect_false(res365$counts$endfu)
 
 ## ---- layout: left to right in state order, absorbing states last ----
@@ -131,15 +136,11 @@ expect_equal(bl$y, c(50, 80, 20))
 expect_true(all(bl$w == 30) && all(bl$h == 20))
 expect_true(isTRUE(attr(bl, "fixed")))
 expect_equal(boxes_layout(x = c(20, 80, 80), y = c(50, 80, 20), w = rep(30, 3), h = rep(20, 3)), bl)
-# drawn at exactly the given positions and sizes, same counts as boxes_ms()
+# drawn at exactly the given positions and sizes, same counts as automatic
 rb <- msboxes(ms3, layout = bl)
 expect_equal(rb$boxes[, c("x", "y", "w", "h")], data.frame(x = c(20, 80, 80), y = c(50, 80, 20),
                                                            w = 30, h = 20))
-oldb <- boxes_ms(ms3, xleft = c(5, 65, 65), ytop = c(60, 90, 30), box.width = 30,
-                 box.height = 20, return_df = TRUE)
-expect_equal(rb$arrows$n, oldb$arrows$text)
-expect_equal(rb$counts$states$noevent, oldb$boxes$noevent)
-expect_equal(rb$counts$states$nstart, oldb$boxes$nstart)
+expect_equal(rb$counts, res$counts)
 expect_false(through(rb))
 expect_true(isTRUE(attr(rb$layout, "fixed")))
 expect_equal(msboxes(ms3, layout = rb$layout)$boxes, rb$boxes) # same plot when passed back
@@ -171,9 +172,6 @@ expect_equal(rp$layout$state, 1:3)
 ## ---- start and box.col ----
 expect_equal(msboxes(ms3, start = "Tx")$counts$states$nstart, c(length(unique(ms3$id)), 0, 0))
 expect_equal(msboxes(ms3, start = 2)$counts$states$nstart, c(0, length(unique(ms3$id)), 0))
-expect_equal(msboxes(ms3, start = "Tx")$counts$states$nstart,
-             boxes_ms(ms3, start = "Tx", xleft = c(5, 65, 65), ytop = c(60, 90, 30),
-                      box.width = 30, box.height = 20, return_df = TRUE)$boxes$nstart)
 expect_silent(msboxes(ms3, box.col = c("black", "red", "blue")))
 expect_error(msboxes(ms3, start = "nope"), "one state")
 expect_error(msboxes(ms3, box.col = c("red", "blue")), "box.col")
