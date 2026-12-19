@@ -5,8 +5,7 @@
 - Other msprep() fixes: id given as a factor is accepted; subjects starting in a state without outgoing transitions now give a warning instead of being dropped silently; status 1 with a missing time now gives an error
 - etm2msdata() fixes: wrong rows when every state had the same number of outgoing transitions; the "trans" attribute is now the transition matrix (so events() works on the result); the id argument is used for covariates; state names and censoring codes such as "cens" are accepted; tra can be etm's logical matrix or an mstate transition matrix
 - msdata2etm(): the id argument is used for covariates; new arguments cens (default 99) and state.names (default FALSE), so the default output is unchanged
-- New function boxes_ms() draws a box-and-arrow diagram of a multi-state model with the observed numbers of transitions, with boxes placed by hand - based on a script by @evakoster and developed further by @rmonajemi
-- New function msboxes() (experimental) draws the same diagram with the boxes placed automatically
+- New function msboxes() (experimental) draws a box-and-arrow diagram of a multi-state model with the observed numbers of transitions, with the boxes placed automatically, or by hand with the new function boxes_layout() (experimental) - based on a script by @evakoster and developed further by @rmonajemi
 - Fixed bug in crprep() for computation of time-varying weights with strata - thanks to @RonaldGeskus
 - Experimental functions probtrans_subjects() to compute transition probabilities for multiple subjects at once - thanks to @d-gomon
 - Core maintenance of package to be taken over by @edbonneville from @hputter (co-maintainer)
