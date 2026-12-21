@@ -2,7 +2,7 @@
 % Please edit documentation in R/mstatekit.R
 \name{msboxes}
 \alias{msboxes}
-\title{Automatic box-and-arrow diagram of a multi-state model with observed counts}
+\title{Box-and-arrow diagram of a multi-state model}
 \usage{
 msboxes(
   ms_data,
@@ -18,116 +18,99 @@ msboxes(
   box.lwd = 2,
   arrow.length = 0.25,
   rotate.labels = TRUE,
-  id = "id"
+  id = "id",
+  start = NULL,
+  box.col = "black"
 )
 }
 \arguments{
-\item{ms_data}{An object of class \code{"msdata"}, such as output by
-\code{\link{msprep}}, with a \code{"trans"} attribute}
+\item{ms_data}{An \code{"msdata"} object, as made by \code{\link{msprep}}}
 
-\item{atTime}{Time point at which to show the situation; default \code{NA}
-shows the situation at the end of follow-up}
+\item{atTime}{Time point to show; \code{NA} (default) is the end of
+follow-up}
 
-\item{order}{Order of the states from left to right, as state numbers or
-names; default is the order of the transition matrix. Absorbing states are
-always placed in the last column, in the order given here}
+\item{order}{Left-to-right order of the states (numbers or names)}
 
-\item{rows}{Optional vector with one element per state, fixing the vertical
-position of each state instead of searching for it: 1 = top, 2 = middle,
-3 = bottom}
+\item{rows}{Vertical position per state (1 = top, 2 = middle, 3 = bottom),
+instead of the search}
 
-\item{layout}{Optional data frame with columns \code{x}, \code{y}, \code{w}
-and \code{h} (one row per state), as returned in the \code{layout} element
-of the result; overrides \code{order}, \code{rows} and \code{share}}
+\item{layout}{A layout from \code{\link{boxes_layout}}, or a data frame
+with columns \code{x}, \code{y}, \code{w}, \code{h} (and optionally
+\code{state}) such as the \code{layout} element of the result. Overrides
+\code{order}, \code{rows} and \code{share}}
 
-\item{share}{Logical; if \code{TRUE} (default), consecutive states without
-a transition between them may share a column}
+\item{share}{If \code{TRUE}, consecutive states without a transition
+between them may share a column}
 
-\item{names}{Character vector with the names to show in the boxes; by
-default the state names of the transition matrix}
+\item{names}{Names shown in the boxes}
 
-\item{title}{Plot title; by default a title describing the time point. A
-title wider than the plot is made smaller to fit}
+\item{title}{Plot title; by default it describes the time point}
 
-\item{show.unused}{Logical; if \code{FALSE}, transitions that were never
-observed are not drawn}
+\item{show.unused}{If \code{FALSE}, transitions never observed are not drawn}
 
-\item{cex}{Character expansion for all text in the plot; text is made
-smaller if needed to fit the boxes in the layout}
+\item{cex}{Text size; text shrinks if needed to fit the boxes}
 
 \item{box.lwd}{Line width of the boxes}
 
 \item{arrow.length}{Length of the arrow heads, in cm}
 
-\item{rotate.labels}{Logical; if \code{TRUE} (default), the counts are
-rotated to follow their arrow; if \code{FALSE}, they are horizontal}
+\item{rotate.labels}{If \code{TRUE}, counts follow the direction of their
+arrow}
 
-\item{id}{Column name identifying the subject id}
+\item{id}{Name of the subject id column}
+
+\item{start}{Count all subjects as starting in this state (number or name)}
+
+\item{box.col}{Colour of the box borders (one, or one per state)}
 }
 \value{
-Invisibly, a list with elements \code{counts} (the numbers shown),
-\code{layout} (the layout, which can be modified and passed back through
-the \code{layout} argument), \code{boxes} (the boxes as drawn),
-\code{arrows} and \code{labels}. Called for its side effect of drawing a
-plot.
+Invisibly, a list with \code{counts}, \code{layout} (can be edited
+and passed back), \code{boxes}, \code{arrows} and \code{labels}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-The layout search and the arguments may still change.
 
-Draws one box per state and one arrow per possible transition of the
-multi-state model underlying \code{ms_data}, placing the boxes
-automatically. Arrows are labelled with the number of observed
-transitions; possible transitions that were never observed are drawn
-dotted. In each box, the number of subjects starting in that state is shown
-bottom left, and the number of subjects with no further event from that
-state bottom right. Optionally, the situation at a given time point
-\code{atTime} is shown instead of that at the end of follow-up.
+Draws one box per state and one arrow per possible transition, with the
+observed numbers. The boxes are placed automatically, or by hand with
+\code{\link{boxes_layout}}. The layout search and the arguments may still
+change.
 }
 \details{
-States are placed from left to right in the order of the state names of
-the transition matrix (or of \code{order}); absorbing states are stacked in
-the last column. With \code{share = TRUE}, consecutive states without a
-transition between them share a column. The vertical positions are chosen
-by a search that avoids arrows running through boxes they do not connect,
-arrows leaving a box at almost the same angle, and crossing arrows. Boxes
-are sized to their text; arrows between two states in both directions are
-drawn side by side, at any angle. Each count is placed on its own arrow,
-at the position where it is clear of other arrows, labels and boxes, and
-(by default) rotated to follow the arrow, so that it is clear which
-transition it belongs to where arrows cross.
+Each arrow shows the number of observed transitions; transitions never
+observed are dotted. Each box shows the number of subjects starting in the
+state (bottom left) and the number with no further event (bottom right), at
+the end of follow-up or at \code{atTime}.
 
-For full control, use the \code{layout} element of the result: change the
-\code{x} or \code{y} coordinates of the states and pass it back through
-the \code{layout} argument. See \code{\link{boxes_ms}} to give the box
-coordinates directly.
+Automatic layout: states go from left to right in the order of the
+transition matrix (or \code{order}), absorbing states in the last column.
+The heights are chosen to avoid arrows through boxes and crossing arrows.
+Each count is placed where it is clear of other arrows.
+
+To adjust a layout, edit the \code{layout} element of the result and pass
+it back. A layout from \code{\link{boxes_layout}} is drawn at exactly the
+given positions and sizes.
+
+The diagram is based on the box diagram script by Eva A. S. Koster.
 }
 \examples{
-
-# illness-death model
 tmat <- trans.illdeath(names=c("Tx","PR","RelDeath"))
 data(ebmt3)
 msbmt <- msprep(time=c(NA,"prtime","rfstime"), status=c(NA,"prstat","rfsstat"),
                 data=ebmt3, trans=tmat)
 msboxes(msbmt)
-# situation after one year (time in days)
-msboxes(msbmt, atTime=365)
+msboxes(msbmt, atTime=365)    # after one year (time in days)
 
-# model with six states
-data(ebmt4)
-tmat <- transMat(x=list(c(2, 3, 5, 6), c(4, 5, 6), c(4, 5, 6), c(5, 6), c(), c()),
-                 names=c("Tx", "Rec", "AE", "Rec+AE", "Rel", "Death"))
-msebmt <- msprep(data=ebmt4, trans=tmat,
-                 time=c(NA, "rec", "ae", "recae", "rel", "srv"),
-                 status=c(NA, "rec.s", "ae.s", "recae.s", "rel.s", "srv.s"))
-res <- msboxes(msebmt)
-# put Death above Rel and redraw
+# adjust the automatic layout: put PR at the bottom
+res <- msboxes(msbmt)
 lay <- res$layout
-lay$y[lay$name \%in\% c("Rel", "Death")] <- lay$y[lay$name \%in\% c("Death", "Rel")]
-msboxes(msebmt, layout=lay)
+lay$y[lay$name == "PR"] <- -lay$y[lay$name == "PR"]
+msboxes(msbmt, layout=lay)
+
+# boxes placed by hand
+msboxes(msbmt, layout=boxes_layout(x=c(20, 80, 80), y=c(50, 80, 20), w=30, h=20))
 
 }
 \seealso{
-\code{\link{boxes_ms}}, \code{\link{events}}
+\code{\link{boxes_layout}}, \code{\link{events}}
 }
 \keyword{hplot}

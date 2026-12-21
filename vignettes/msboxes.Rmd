@@ -1,0 +1,157 @@
+---
+title: "Box-and-arrow diagrams with msboxes()"
+date: "`r Sys.setenv(LANG = 'en_US.UTF-8'); format(Sys.Date(), '%d %B %Y')`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Box-and-arrow diagrams with msboxes()}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  fig.align = "center"
+)
+```
+
+A multi-state model is often summarised by a diagram with one box per state
+and one arrow per possible transition. `msboxes()` draws this diagram from
+data prepared with `msprep()`, together with the observed numbers. It is
+experimental: the layout search and the arguments may still change.
+
+```{r}
+library(mstate)
+```
+
+## A first diagram
+
+We use the illness-death model for the `ebmt3` data: after transplantation
+(Tx), patients may have platelet recovery (PR), relapse or die (RelDeath).
+Times are in days.
+
+```{r}
+data(ebmt3)
+tmat <- trans.illdeath(names = c("Tx", "PR", "RelDeath"))
+msbmt <- msprep(time = c(NA, "prtime", "rfstime"), status = c(NA, "prstat", "rfsstat"),
+                data = ebmt3, trans = tmat)
+res <- msboxes(msbmt)
+```
+
+How to read it:
+
+- each **arrow** shows the number of observed transitions; a transition that
+  was never observed would be dotted;
+- in each **box**, the number bottom left is the number of subjects starting
+  in that state, and the number bottom right is the number with no further
+  event from that state.
+
+The numbers are the same as in `events()`:
+
+```{r}
+events(msbmt)$Frequencies
+```
+
+## The situation at a time point
+
+With `atTime`, the diagram shows the transitions up to that time, and the
+subjects still in each state at that time.
+
+```{r}
+msboxes(msbmt, atTime = 365, title = "After one year")
+```
+
+## The automatic layout
+
+States are placed from left to right in the order of the transition matrix,
+with absorbing states in the last column. The vertical positions are chosen
+to avoid arrows running through boxes and crossing arrows. Each count is
+placed on its own arrow where it is clear of other arrows, and turned along
+the arrow.
+
+A larger example: the six-state model for the `ebmt4` data, with recovery
+(Rec), adverse event (AE), both (Rec+AE), relapse (Rel) and death.
+
+```{r}
+data(ebmt4)
+tmat4 <- transMat(x = list(c(2, 3, 5, 6), c(4, 5, 6), c(4, 5, 6), c(5, 6), c(), c()),
+                  names = c("Tx", "Rec", "AE", "Rec+AE", "Rel", "Death"))
+msebmt <- msprep(data = ebmt4, trans = tmat4,
+                 time = c(NA, "rec", "ae", "recae", "rel", "srv"),
+                 status = c(NA, "rec.s", "ae.s", "recae.s", "rel.s", "srv.s"))
+res4 <- msboxes(msebmt)
+```
+
+Rec and AE share a column, because there is no transition between them. The
+layout can be steered with a few arguments:
+
+- `share = FALSE`: every transient state gets its own column;
+- `order`: the left-to-right order of the states;
+- `rows`: fixes the vertical position of each state (1 = top, 2 = middle,
+  3 = bottom) instead of searching for it.
+
+```{r}
+msboxes(msebmt, share = FALSE, order = c("Tx", "AE", "Rec", "Rec+AE", "Rel", "Death"))
+```
+
+## Names and appearance
+
+```{r}
+msboxes(msbmt, names = c("Transplant", "Platelet recovery", "Relapse/death"),
+        box.col = c("black", "darkgreen", "firebrick"), title = "EBMT illness-death model")
+```
+
+Other arguments: `cex` (text size; text shrinks if the boxes would not fit),
+`box.lwd`, `arrow.length`, `rotate.labels = FALSE` (horizontal counts) and
+`show.unused = FALSE` (leave out transitions that were never observed).
+
+## Adjusting the layout
+
+`msboxes()` returns, invisibly, everything it used to draw the plot. Its
+`layout` element can be edited and passed back. Here we take the layout of
+the six-state diagram above (`res4`) and swap Rel and Death:
+
+```{r}
+res4$layout
+lay <- res4$layout
+lay$y[lay$name %in% c("Rel", "Death")] <- lay$y[lay$name %in% c("Death", "Rel")]
+msboxes(msebmt, layout = lay)
+```
+
+## Placing the boxes by hand
+
+`boxes_layout()` gives full control: the centre (`x`, `y`) and the size
+(`w`, `h`) of each box, in any units (here 0 to 100, y upwards). The boxes
+are drawn at exactly these positions and sizes. If `x` has names, boxes are
+matched to the states by name.
+
+```{r}
+lay4 <- boxes_layout(
+  x = c(Tx = 10, Rec = 38, AE = 38, `Rec+AE` = 65, Rel = 92, Death = 92),
+  y = c(45, 15, 75, 92, 60, 28),
+  w = c(16, 14, 14, 18, 14, 14), h = 14)
+msboxes(msebmt, layout = lay4, title = "Boxes placed by hand")
+```
+
+Arrows are drawn straight from box to box and do not go around other boxes,
+so leave room for them when placing boxes by hand.
+
+## What is returned
+
+For the first diagram (`res` above):
+
+```{r}
+names(res)
+res$counts$states
+res$counts$trans
+```
+
+`counts` holds the numbers shown, `layout` the layout (to edit and pass
+back), and `boxes`, `arrows` and `labels` the positions as drawn.
+
+## Acknowledgements
+
+The diagram is based on the box diagram script by Eva A. S. Koster.
