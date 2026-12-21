@@ -17,5 +17,6 @@ install.packages("mstate")
 Alternatively, you can install the development version from GitHub:
 
 ``` r
-devtools::install_github("hputter/mstate")
+install.packages("pak")
+pak::pak("hputter/mstate")
 ```

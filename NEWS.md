@@ -1,4 +1,4 @@
-# Version 0.4.1
+# Version 0.4.1 (2026-12-21)
 - Fixed issue #39: msprep() silently dropped the remaining transitions when only one subject (or one state) was left at risk - thanks to @evakoster for reporting and @rmonajemi for the fix
 - Fixed issues #8 and #23: mssample() with clock="reset" counted history$time twice, so the first transition time was too late - thanks to @MichaelStefan, @moedancer (who proposed the fix) and @MetzgerSK
 - Fixed issue #43: mssample() gave an error when a transient state was entered (or sampling started) at the last time point of the hazards; the subject now stays in that state, until censoring if applicable - thanks to @DimasfromLavoisier for reporting and suggesting the fix
