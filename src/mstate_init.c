@@ -6,7 +6,7 @@ Check these declarations against the C/Fortran source code.
 */
 
 /* .C calls */
-extern void agmssurv(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+extern void agmssurv(int *sn, int *sp, int *svar, int *smethod, int *sH, int *sK, int *snt, double *y, double *score, double *xmat, double *varcov, int *strata, int *kstrata, double *unt, double *newx, double *newrisk, double *Haz, double *varHaz, double *d, double *work);
 
 static const R_CMethodDef CEntries[] = {
   {"agmssurv", (DL_FUNC) &agmssurv, 20},
