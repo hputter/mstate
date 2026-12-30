@@ -162,7 +162,7 @@
                     "seSurv", paste("seCI", sf$states[-1], sep="."))
     group <- rep(levels(as.factor(tmp$group)), sf$strata)
     res <- cbind(data.frame(group=group), res)
-    res <- res[!duplicated(res$Surv), ]
+    res <- res[!duplicated(res[, c("group", "Surv")]), ]
     rownames(res) <- 1:nrow(res)
     class(res) <- c("Cuminc", "data.frame")
     attr(res, "survfit") <- sf
